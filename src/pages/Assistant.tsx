@@ -6,7 +6,7 @@ import {
 import { CATEGORIES, formatPrice } from '../data/mock';
 import { SELLER_ID, useApp } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
-import { StitchDivider } from '../components/Ornament';
+import { BotanicalSprig, StitchDivider } from '../components/Ornament';
 
 const brl = (v: number) => formatPrice(v);
 
@@ -421,15 +421,16 @@ export default function Assistant() {
   const [tab, setTab] = useState<'preco' | 'identidade'>('preco');
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="font-display text-3xl font-semibold text-marrom">Assistente da produtora</h1>
+    <div className="space-y-5">
+      <header className="warm-card relative isolate overflow-hidden p-4 pr-16">
+        <BotanicalSprig className="absolute -right-6 top-0 -z-10 w-25 rotate-25 opacity-85" />
+        <h1 className="font-display text-2xl font-semibold text-marrom">Assistente da produtora</h1>
         <p className="mt-1 text-sm text-marrom/60">
           Ferramentas para precificar com justiça e construir a identidade da sua marca.
         </p>
       </header>
 
-      <div className="flex gap-2" role="tablist" aria-label="Ferramentas do assistente">
+      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Ferramentas do assistente">
         {([
           ['preco', 'Precificação justa', Percent],
           ['identidade', 'Identidade da marca', Palette],
@@ -439,7 +440,7 @@ export default function Assistant() {
             role="tab"
             aria-selected={tab === key}
             onClick={() => setTab(key)}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-extrabold transition ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-extrabold transition ${
               tab === key ? 'bg-terracota text-creme' : 'bg-white/80 text-marrom/70 hover:bg-bege'
             }`}
           >

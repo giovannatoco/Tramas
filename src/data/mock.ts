@@ -44,7 +44,7 @@ export const PRODUCTS: Product[] = [
     id: 'p2',
     name: 'Colcha de crochê artesanal',
     price: 420,
-    image: '/images/crochet-1.jpg',
+    image: '/images/croche-colcha-3.jpg',
     category: 'croche',
     technique: 'Crochê',
     artisanId: 'a2',

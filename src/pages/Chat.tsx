@@ -3,13 +3,14 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, Package, Send } from 'lucide-react';
 import { SELLER_ID, getArtisan, useApp, type Conversation } from '../store/AppContext';
 import { NotFoundLink } from './NotFound';
+import { BotanicalSprig } from '../components/Ornament';
 
 function timeLabel(iso: string) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-function ConversationList({ conversations, activeId, sellerView }: { conversations: Conversation[]; activeId?: string; sellerView?: boolean }) {
+function ConversationList({ conversations, sellerView }: { conversations: Conversation[]; sellerView: boolean }) {
   if (conversations.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-areia-escura/40 bg-white/60 p-8 text-center">
@@ -35,10 +36,8 @@ function ConversationList({ conversations, activeId, sellerView }: { conversatio
         return (
           <li key={c.id}>
             <Link
-              to={sellerView ? `/chat/${c.id}?visao=produtora` : `/chat/${c.id}`}
-              className={`flex items-center gap-3 rounded-2xl border p-3 transition ${
-                c.id === activeId ? 'border-terracota bg-terracota/5' : 'border-areia/60 bg-white/80 hover:border-areia-escura'
-              }`}
+              to={`${sellerView ? '/vender/chat' : '/chat'}/${c.id}`}
+              className="warm-card flex items-center gap-3 p-3 transition hover:border-terracota"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-bege font-display text-sm font-bold text-terracota">
                 {artisan?.initials ?? '??'}
@@ -71,12 +70,12 @@ function Thread({ conversationId, asSeller }: { conversationId: string; asSeller
   const { conversations, sendChatMessage, markConversationRead, currentUser } = useApp();
   const conv = conversations.find((c) => c.id === conversationId);
   const [text, setText] = useState('');
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const artisan = conv ? getArtisan(conv.artisanId) : undefined;
 
   useEffect(() => {
     markConversationRead(conversationId);
-    bottomRef.current?.scrollIntoView({ block: 'end' });
+    if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, conv?.messages.length]);
 
@@ -90,9 +89,9 @@ function Thread({ conversationId, asSeller }: { conversationId: string; asSeller
   };
 
   return (
-    <div className="flex h-[calc(100dvh-13rem)] min-h-[24rem] flex-col overflow-hidden rounded-2xl border border-areia/70 bg-white/80 shadow-sm">
+    <div className="warm-card flex h-[calc(var(--phone-height)-11.5rem)] min-h-[18rem] flex-col overflow-hidden">
       <header className="flex items-center gap-3 border-b border-areia/60 bg-creme/80 px-4 py-3">
-        <Link to="/chat" className="rounded-lg p-1.5 text-marrom/60 hover:bg-bege hover:text-marrom" aria-label="Voltar para conversas">
+        <Link to={asSeller ? '/vender/chat' : '/chat'} className="rounded-lg p-1.5 text-marrom/60 hover:bg-bege hover:text-marrom" aria-label="Voltar para conversas">
           <ArrowLeft size={18} aria-hidden="true" />
         </Link>
         <span className="grid h-10 w-10 place-items-center rounded-full bg-bege font-display text-xs font-bold text-terracota">
@@ -117,7 +116,7 @@ function Thread({ conversationId, asSeller }: { conversationId: string; asSeller
         )}
       </header>
 
-      <div className="flex-1 space-y-3 overflow-y-auto bg-creme/40 p-4" role="log" aria-label="Mensagens">
+      <div ref={logRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-creme/45 p-4" role="log" aria-label="Mensagens">
         {conv.messages.length === 0 && (
           <p className="py-8 text-center text-sm text-marrom/50">
             {asSeller
@@ -134,17 +133,16 @@ function Thread({ conversationId, asSeller }: { conversationId: string; asSeller
                   m.from === 'sistema'
                     ? 'bg-laranja/15 text-center text-xs text-marrom/70'
                     : mine
-                      ? 'rounded-br-md bg-terracota text-creme'
-                      : 'rounded-bl-md bg-white text-marrom'
+                      ? 'rounded-br-md bg-[#f6d7ad] text-marrom'
+                      : 'rounded-bl-md bg-creme text-marrom'
                 }`}
               >
                 {m.from === 'sistema' ? m.text : <p>{m.text}</p>}
-                <p className={`mt-1 text-[10px] ${mine ? 'text-creme/60' : 'text-marrom/40'}`}>{timeLabel(m.createdAt)}</p>
+                <p className="mt-1 text-[10px] text-marrom/65">{timeLabel(m.createdAt)}</p>
               </div>
             </div>
           );
         })}
-        <div ref={bottomRef} />
       </div>
 
       <form
@@ -157,7 +155,7 @@ function Thread({ conversationId, asSeller }: { conversationId: string; asSeller
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={asSeller ? 'Responder à compradora…' : 'Escrever mensagem…'}
-          className="flex-1 rounded-full border border-areia-escura/40 bg-creme px-4 py-2.5 text-sm text-marrom outline-none focus:border-terracota"
+          className="min-w-0 flex-1 rounded-full border border-areia-escura/40 bg-creme px-4 py-2.5 text-sm text-marrom outline-none focus:border-terracota"
           maxLength={500}
         />
         <button
@@ -185,37 +183,25 @@ export default function Chat({ sellerView = false }: { sellerView?: boolean }) {
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="font-display text-3xl font-semibold text-marrom">Mensagens</h1>
-        <p className="mt-1 text-sm text-marrom/60">
+      <header className={id ? 'sr-only' : 'warm-card relative isolate overflow-hidden p-4 pr-16'}>
+        <BotanicalSprig className="absolute -right-7 -top-9 -z-10 w-25 rotate-30 opacity-70" />
+        <h1 className="font-display text-2xl font-semibold text-marrom">Mensagens</h1>
+        <p className="mt-1 text-sm text-marrom/70">
           {asSeller
             ? 'Conversas com compradoras das suas peças. Demonstração: sem tempo real — as respostas aparecem ao enviar.'
             : 'Fale direto com as artesãs. Demonstração: as respostas da produtora são feitas pela área dela.'}
         </p>
       </header>
 
-      <div className={`grid gap-5 ${id ? 'lg:grid-cols-[20rem_1fr]' : ''}`}>
-        <div className={id ? 'hidden lg:block' : ''}>
-          <ConversationList conversations={list} activeId={id} sellerView={asSeller} />
+      {id ? (
+        <Thread key={id} conversationId={id} asSeller={asSeller} />
+      ) : (
+        <div>
+          <ConversationList conversations={list} sellerView={asSeller} />
           {asSeller && sellerConvs.length === 0 && (
             <p className="mt-3 text-center text-xs text-marrom/40">Dica: uma compradora pode iniciar pelo perfil de uma artesã.</p>
           )}
         </div>
-        <div>
-          {id ? (
-            <Thread conversationId={id} asSeller={asSeller} />
-          ) : (
-            <div className="hidden rounded-2xl border border-dashed border-areia-escura/40 p-10 text-center text-sm text-marrom/50 lg:block">
-              Selecione uma conversa ao lado para ler e responder.
-            </div>
-          )}
-        </div>
-      </div>
-      {/* mobile: lista de conversas quando não há thread */}
-      {id && (
-        <Link to="/chat" className="inline-flex items-center gap-1.5 text-sm font-bold text-terracota lg:hidden">
-          <ArrowLeft size={15} aria-hidden="true" /> Todas as conversas
-        </Link>
       )}
     </div>
   );

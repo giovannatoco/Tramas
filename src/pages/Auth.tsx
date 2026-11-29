@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import type { User } from '../types';
+import Logo from '../components/Logo';
 
 const field =
   'w-full rounded-xl border border-areia-escura/60 bg-white px-4 py-3 text-sm text-marrom outline-none transition focus:border-terracota focus:ring-2 focus:ring-terracota/20';
@@ -13,7 +14,7 @@ function GoogleButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-areia-escura/50 bg-white px-4 py-3 text-sm font-bold text-marrom transition hover:border-marrom"
+      className="flex w-full items-center justify-center gap-2.5 rounded-full border border-areia-escura/50 bg-creme px-4 py-3 text-sm font-bold text-marrom transition hover:border-marrom"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.15 3.5 2.7.24.02c2.2-2 3.5-5 3.5-8.8z" />
@@ -42,16 +43,17 @@ export function Login() {
   };
 
   return (
-    <div className="mx-auto max-w-md space-y-6 py-6">
+    <main className="welcome-screen mx-auto min-h-full space-y-6 px-5 py-6">
       <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-marrom/60 hover:text-terracota">
         <ArrowLeft size={16} aria-hidden="true" /> Voltar
       </Link>
       <header className="text-center">
-        <h1 className="font-display text-3xl font-semibold text-marrom">Entrar no Tramas</h1>
+        <Logo size="md" withSlogan={false} />
+        <h1 className="mt-2 font-display text-3xl font-semibold text-marrom">Entrar no Tramas</h1>
         <p className="mt-1 text-sm text-marrom/60">Acesse sua conta de compradora ou produtora.</p>
       </header>
 
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-areia/70 bg-white/80 p-6 shadow-sm">
+      <form onSubmit={submit} className="warm-card space-y-4 p-5">
         <div>
           <label htmlFor="login-email" className={label}>E-mail</label>
           <input id="login-email" type="email" required autoComplete="email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" />
@@ -98,7 +100,7 @@ export function Login() {
         Ainda não tem conta?{' '}
         <Link to="/cadastro" className="font-bold text-terracota hover:underline">Criar conta</Link>
       </p>
-    </div>
+    </main>
   );
 }
 
@@ -142,16 +144,17 @@ export function Register() {
   };
 
   return (
-    <div className="mx-auto max-w-lg space-y-6 py-6">
+    <main className="welcome-screen mx-auto min-h-full space-y-6 px-5 py-6">
       <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-marrom/60 hover:text-terracota">
         <ArrowLeft size={16} aria-hidden="true" /> Voltar
       </Link>
       <header className="text-center">
-        <h1 className="font-display text-3xl font-semibold text-marrom">Criar sua conta</h1>
+        <Logo size="md" withSlogan={false} />
+        <h1 className="mt-2 font-display text-3xl font-semibold text-marrom">Criar sua conta</h1>
         <p className="mt-1 text-sm text-marrom/60">Leva menos de um minuto. Você pode ser compradora e produtora.</p>
       </header>
 
-      <form onSubmit={submit} className="space-y-5 rounded-2xl border border-areia/70 bg-white/80 p-6 shadow-sm">
+      <form onSubmit={submit} className="warm-card space-y-5 p-5">
         <fieldset>
           <legend className={label}>Como você quer usar o Tramas?</legend>
           <div className="grid grid-cols-3 gap-2">
@@ -245,6 +248,6 @@ export function Register() {
         Já tem conta?{' '}
         <Link to="/entrar" className="font-bold text-terracota hover:underline">Entrar</Link>
       </p>
-    </div>
+    </main>
   );
 }

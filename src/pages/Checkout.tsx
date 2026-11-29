@@ -70,14 +70,14 @@ export default function Checkout() {
         <ArrowLeft size={16} aria-hidden="true" />
         Voltar para a sacola
       </Link>
-      <h1 className="mt-2 font-display text-3xl font-semibold text-marrom">Finalizar compra</h1>
+      <h1 className="mt-2 font-display text-2xl font-semibold text-marrom">Finalizar compra</h1>
 
-      <form onSubmit={handleSubmit} className="mt-6">
+      <form onSubmit={handleSubmit} className="mt-4">
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
           {/* Coluna esquerda: Entrega + Pagamento */}
           <div className="space-y-6">
             <section
-              className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm"
+              className="warm-card p-4"
               aria-labelledby="entrega-titulo"
             >
               <h2
@@ -268,7 +268,7 @@ export default function Checkout() {
               </div>
               <button
                 type="submit"
-                className="mt-4 w-full rounded-full bg-terracota px-6 py-4 text-base font-bold text-creme shadow-md transition hover:bg-terracota-escuro"
+                className="cta-tramas mt-4"
               >
                 Confirmar pedido · {formatPrice(cartTotal)}
               </button>

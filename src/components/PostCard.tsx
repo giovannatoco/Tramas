@@ -4,7 +4,7 @@ import { Bookmark, Check, Heart, MessageCircle, Share2, X } from 'lucide-react';
 import { getArtisan, useApp, type Post } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
 
-export function PostCard({ post }: { post: Post }) {
+export function PostCard({ post, immersive = false }: { post: Post; immersive?: boolean }) {
   const { togglePostLike, togglePostSave, savedPostIds, postComments, addPostComment, products, followedIds, toggleFollow } = useApp();
   const [liked, setLiked] = useState(false);
   const [showComments, setShowComments] = useState(false);
@@ -15,6 +15,7 @@ export function PostCard({ post }: { post: Post }) {
   const comments = postComments[post.id] ?? [];
   const following = artisan ? followedIds.includes(artisan.id) : false;
   const displayLikes = post.likes + (liked ? 1 : 0);
+  const linked = post.productId ? products.find((product) => product.id === post.productId) : undefined;
 
   if (!artisan) return null;
 
@@ -41,18 +42,18 @@ export function PostCard({ post }: { post: Post }) {
   };
 
   return (
-    <article className="relative flex h-[70vh] max-h-[640px] min-h-[420px] snap-start flex-col overflow-hidden rounded-3xl border border-areia/70 bg-marrom shadow-lg sm:h-[75vh]">
+    <article className={`relative flex snap-start flex-col overflow-hidden bg-marrom ${immersive ? 'h-full snap-always' : 'h-[30rem] max-h-[70dvh] rounded-3xl border border-areia/70 shadow-lg'}`}>
       <img
         src={post.image}
         alt={`Publicação de ${artisan.name}: ${post.caption.slice(0, 80)}…`}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-marrom/90 via-marrom/20 to-transparent" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#241208] via-[#241208]/40 to-transparent" aria-hidden="true" />
 
-      <header className="relative z-10 flex items-center gap-3 p-4">
+      <header className={`relative z-10 flex items-center gap-2 ${immersive ? 'mt-auto px-4 pr-[4.5rem] pb-2' : 'p-4'}`}>
         <Link
           to={`/artesana/${artisan.id}`}
-          className="grid h-11 w-11 place-items-center rounded-full border-2 border-creme/60 bg-terracota text-sm font-bold text-creme"
+          className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-creme/60 bg-terracota text-xs font-bold text-creme"
           aria-label={`Ver perfil de ${artisan.name}`}
         >
           {artisan.initials}
@@ -67,16 +68,23 @@ export function PostCard({ post }: { post: Post }) {
           type="button"
           onClick={() => artisan && toggleFollow(artisan.id)}
           aria-pressed={following}
-          className="ml-auto rounded-full bg-creme px-4 py-1.5 text-xs font-extrabold text-marrom transition hover:bg-bege"
+          className="ml-auto shrink-0 rounded-full border border-creme/70 bg-marrom/60 px-3 py-1 text-xs font-extrabold text-creme transition hover:bg-terracota"
         >
           {following ? 'Seguindo' : 'Seguir'}
         </button>
       </header>
 
-      <div className="relative z-10 mt-auto space-y-2 p-4">
-        {post.productId && (() => {
-          const linked = products.find((p) => p.id === post.productId);
-          return linked ? (
+      <div className={`relative z-10 space-y-2 px-4 pb-3 ${immersive ? '' : 'mt-auto'}`}>
+        <div className="max-h-[20dvh] overflow-y-auto pr-14">
+          <p className="text-[13px] leading-snug text-creme [overflow-wrap:anywhere]">{post.caption}</p>
+          <p className="mt-1 text-[10px] font-semibold text-laranja-claro">{post.createdAt}</p>
+        </div>
+        {linked && (
+          immersive ? (
+            <Link to={`/produtos/${linked.id}`} className="cta-tramas shadow-md" aria-label={`Ver peça: ${linked.name} — ${formatPrice(linked.price)}`}>
+              Ver peça · {formatPrice(linked.price)}
+            </Link>
+          ) : (
             <Link
               to={`/produtos/${linked.id}`}
               className="flex items-center gap-2.5 rounded-2xl bg-creme/95 p-2 pr-3 shadow backdrop-blur transition hover:bg-creme"
@@ -90,13 +98,11 @@ export function PostCard({ post }: { post: Post }) {
                 Ver peça
               </span>
             </Link>
-          ) : null;
-        })()}
-        <p className="text-sm leading-relaxed text-creme">{post.caption}</p>
-        <p className="text-xs font-semibold text-laranja-claro">{post.createdAt}</p>
+          )
+        )}
       </div>
 
-      <aside className="absolute bottom-24 right-3 z-10 flex flex-col items-center gap-4">
+      <aside className="absolute bottom-21 right-3 z-10 flex max-h-[calc(100%-5.5rem)] flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]">
         <button
           type="button"
           onClick={() => {
@@ -187,7 +193,7 @@ export function PostCard({ post }: { post: Post }) {
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Escreva um comentário…"
               maxLength={280}
-              className="flex-1 rounded-full border border-creme/30 bg-creme/10 px-4 py-2.5 text-sm text-creme placeholder:text-creme/50 outline-none focus:border-laranja"
+            className="min-w-0 flex-1 rounded-full border border-creme/30 bg-creme/10 px-4 py-2.5 text-sm text-creme placeholder:text-creme/50 outline-none focus:border-laranja"
             />
             <button
               type="submit"

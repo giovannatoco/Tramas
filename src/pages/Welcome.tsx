@@ -1,87 +1,52 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShoppingBag, Sparkles } from 'lucide-react';
 import Logo from '../components/Logo';
-import { CornerFlourish, FloralCorner, StitchDivider } from '../components/Ornament';
+import { BotanicalSprig, FloralCorner } from '../components/Ornament';
 
 export default function Welcome() {
   const [showGoogleNote, setShowGoogleNote] = useState(false);
 
   return (
-    <main className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-creme via-bege to-areia/60 textura-papel">
-      <FloralCorner className="left-0 top-0" />
-      <FloralCorner flip className="bottom-0 right-0" />
-      <CornerFlourish className="absolute -left-4 top-24 hidden text-terracota/20 md:block" />
-      <CornerFlourish flip className="absolute -right-4 bottom-24 hidden text-oliva/20 md:block" />
+    <main className="welcome-screen relative isolate flex min-h-full flex-col overflow-hidden">
+      <FloralCorner className="-left-11 -top-9 scale-150" />
+      <BotanicalSprig className="absolute -right-5 top-2 w-24 -rotate-34 opacity-85" />
+      <BotanicalSprig className="absolute -bottom-4 -left-4 w-32 -rotate-14" />
+      <BotanicalSprig className="absolute -bottom-4 -right-2 w-24 rotate-12" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-10 text-center">
+      <div className="relative z-10 mx-auto flex w-full flex-1 flex-col items-center justify-center px-6 pb-20 pt-8 text-center">
         <Logo size="lg" />
-        <p className="mt-3 max-w-md text-base font-semibold text-marrom/75 md:text-lg">
-          Uma rede feita de tramas: quem cria, quem vende e quem compra, tudo ligado por fio a fio.
-        </p>
+        <div className="mt-4 h-2 w-23 rounded-[50%] border-t-2 border-terracota/70" aria-hidden="true" />
 
-        <section className="mt-10 w-full" aria-labelledby="escolha-titulo">
-          <h1 id="escolha-titulo" className="font-display text-2xl font-semibold text-marrom md:text-3xl">
-            Como você quer usar o Tramas?
+        <section className="mt-5 w-full" aria-labelledby="escolha-titulo">
+          <h1 id="escolha-titulo" className="mx-auto max-w-60 font-display text-[25px] font-semibold leading-tight">
+            Como você quer<br /> usar o Tramas?
           </h1>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div className="mt-5 grid grid-cols-2 gap-3">
             <Link
               to="/inicio"
-              className="group flex flex-col items-center gap-3 rounded-3xl border-2 border-areia/80 bg-white/80 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-terracota hover:shadow-lg"
+              className="warm-card flex flex-col items-center justify-center gap-2 p-3 transition hover:border-terracota"
             >
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-bege text-terracota transition group-hover:bg-terracota group-hover:text-creme">
-                <ShoppingBag size={24} aria-hidden="true" />
-              </span>
-              <span className="font-display text-xl font-semibold text-marrom">Quero comprar</span>
-              <span className="text-sm text-marrom/60">
-                Descubra peças únicas, encomende sob medida e apoie quem cria.
-              </span>
-              <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-terracota">
-                Explorar o Tramas
-                <ArrowRight size={15} className="transition group-hover:translate-x-1" aria-hidden="true" />
-              </span>
+              <ChoiceIllustration />
+              <span className="flex min-h-10 items-center text-[15px] font-extrabold leading-tight">Quero comprar</span>
             </Link>
 
             <Link
               to="/vender"
-              className="group flex flex-col items-center gap-3 rounded-3xl border-2 border-areia/80 bg-white/80 p-6 shadow-sm backdrop-blur transition hover:-translate-y-1 hover:border-oliva hover:shadow-lg"
+              className="warm-card flex flex-col items-center justify-center gap-2 p-3 transition hover:border-oliva"
             >
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-bege text-oliva transition group-hover:bg-oliva group-hover:text-creme">
-                <Sparkles size={24} aria-hidden="true" />
-              </span>
-              <span className="font-display text-xl font-semibold text-marrom">Quero vender minha arte</span>
-              <span className="text-sm text-marrom/60">
-                Mostre seus produtos, receba encomendas e cresça seu negócio.
-              </span>
-              <span className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-oliva">
-                Abrir minha marca
-                <ArrowRight size={15} className="transition group-hover:translate-x-1" aria-hidden="true" />
-              </span>
+              <ChoiceIllustration seller />
+              <span className="flex min-h-10 items-center text-[15px] font-extrabold leading-tight">Quero vender minha arte</span>
             </Link>
           </div>
         </section>
 
-        <StitchDivider className="my-8 w-56" />
-
-        <div className="flex w-full max-w-sm flex-col gap-3">
-          <Link
-            to="/entrar"
-            className="rounded-full bg-terracota px-6 py-3.5 text-base font-bold text-creme shadow-md transition hover:bg-terracota-escuro"
-          >
-            Entrar
-          </Link>
-          <Link
-            to="/cadastro"
-            className="rounded-full border-2 border-terracota px-6 py-3.5 text-base font-bold text-terracota transition hover:bg-bege"
-          >
-            Criar conta
-          </Link>
+        <div className="mt-6 flex w-full flex-col gap-2.5">
           <button
             type="button"
             onClick={() => setShowGoogleNote((v) => !v)}
             aria-expanded={showGoogleNote}
-            className="inline-flex items-center justify-center gap-2.5 rounded-full border border-areia-escura/60 bg-white/80 px-6 py-3.5 text-sm font-bold text-marrom shadow-sm transition hover:bg-white"
+            className="inline-flex items-center justify-center gap-2.5 rounded-full border border-areia bg-creme px-6 py-3 text-sm font-bold shadow-sm transition hover:bg-white"
           >
             <GoogleIcon />
             Entrar com Google
@@ -91,13 +56,42 @@ export default function Welcome() {
               Demonstração: a autenticação com Google será integrada em uma próxima etapa.
             </p>
           )}
+          <Link to="/cadastro" className="cta-tramas">Criar conta</Link>
+          <Link to="/entrar" className="self-center px-4 py-2 text-sm font-extrabold text-terracota underline underline-offset-3">
+            Já tem conta? Entrar
+          </Link>
         </div>
       </div>
-
-      <footer className="relative z-10 pb-6 text-center text-xs font-semibold text-marrom/50">
-        Feito à mão, feito no Brasil · Valorizando quem cria
-      </footer>
     </main>
+  );
+}
+
+function ChoiceIllustration({ seller = false }: { seller?: boolean }) {
+  return (
+    <svg viewBox="0 0 90 86" className="size-[76px]" aria-hidden="true">
+      <ellipse cx="45" cy="45" rx="35" ry="32" fill="#f7d8ac" opacity=".7" />
+      {seller ? (
+        <>
+          <path d="M50 27C19 7 16 38 36 47c18 8 29-8 36 2 7 10-18 10-17 19 1 7 12 4 20 9" fill="none" stroke="#a14021" strokeWidth="2" strokeLinecap="round" />
+          <path d="M26 73 54 17c6-11 16-8 9 4L26 73Z" fill="#cec8b9" stroke="#4b4d40" strokeWidth="1.7" />
+          <path d="m55 22 5-8" stroke="#4b4d40" strokeWidth="2" strokeLinecap="round" />
+          <path d="M19 71C9 71 7 64 7 59c9 2 12 7 12 12Zm1-1c-7-7-5-12-1-17 5 5 6 11 1 17Z" fill="#687a43" />
+        </>
+      ) : (
+        <>
+          <path d="M25 56C13 53 12 45 13 40c9 3 14 8 12 16Zm-1 6C14 66 7 61 6 55c9-2 15 0 18 7Z" fill="#687a43" />
+          <path d="M35 36c-1-28 24-31 25-7m-18 4c-1-22 23-28 24-4" fill="none" stroke="#773414" strokeWidth="2.5" />
+          <path d="m25 31 43-6 12 44-47 9-12-8Z" fill="#ab4322" />
+          <path d="m33 32 35-7 12 44-47 9Z" fill="#ca602b" />
+          <g fill="#f6d797">
+            {[0, 60, 120, 180, 240, 300].map((deg) => (
+              <ellipse key={deg} cx="54" cy="48" rx="2.5" ry="5" transform={`rotate(${deg} 54 55)`} />
+            ))}
+          </g>
+          <circle cx="54" cy="55" r="2.5" fill="#6a6f3b" />
+        </>
+      )}
+    </svg>
   );
 }
 

@@ -162,7 +162,7 @@ const SEED_ORDERS: Order[] = [
     id: 'TRM-1042',
     buyerName: 'Carla Mendes',
     items: [
-      { productId: 'p2', name: 'Colcha de crochê artesanal', price: 420, image: '/images/crochet-1.jpg', qty: 1, artisanId: 'a2' },
+      { productId: 'p2', name: 'Colcha de crochê artesanal', price: 420, image: '/images/croche-colcha-3.jpg', qty: 1, artisanId: 'a2' },
     ],
     total: 420,
     address: 'Rua das Flores, 120 — Jardim América, Campinas/SP',

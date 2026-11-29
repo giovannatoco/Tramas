@@ -1,15 +1,26 @@
 @import "tailwindcss";
 
+@custom-variant sm {
+  @container tramas (width >= 40rem) { @slot; }
+}
+@custom-variant md {
+  @container tramas (width >= 48rem) { @slot; }
+}
+@custom-variant lg {
+  @container tramas (width >= 64rem) { @slot; }
+}
+
 @theme {
-  --color-terracota: #a33d18;
+  --color-terracota: #a14021;
   --color-terracota-escuro: #7e2f10;
   --color-marrom: #4b2414;
-  --color-bege: #fff0e1;
-  --color-creme: #fff8ef;
+  --color-bege: #f9e8d4;
+  --color-creme: #fff4e5;
   --color-laranja: #e99b32;
   --color-laranja-claro: #f6c069;
   --color-oliva: #52672d;
   --color-oliva-claro: #7d8f57;
+  --color-verde-tramas: #2e5638;
   --color-areia: #ebc9a5;
   --color-areia-escura: #d9b98c;
 
@@ -26,6 +37,117 @@ body {
   background-color: var(--color-creme);
   color: var(--color-marrom);
   -webkit-font-smoothing: antialiased;
+}
+
+.phone-stage {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 18%, #fff8ed, #f5e3ce);
+}
+
+.phone-frame {
+  --phone-height: 100dvh;
+  container: tramas / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--phone-height);
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-creme);
+}
+
+.phone-status {
+  z-index: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 31px;
+  padding: 3px 23px 0;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.phone-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+
+.phone-tabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  flex: none;
+  border-top: 1px solid var(--color-areia);
+  padding: 3px 10px max(12px, env(safe-area-inset-bottom));
+  background: var(--color-creme);
+  box-shadow: 0 -4px 14px #4b241410;
+}
+
+.phone-tabs::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  width: 92px;
+  height: 3px;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: var(--color-marrom);
+  content: "";
+}
+
+.welcome-screen {
+  background: radial-gradient(ellipse at 50% 28%, #fff5e5 10%, transparent 72%), #f7dfc1;
+}
+
+@layer components {
+  .warm-card {
+    border: 1px solid var(--color-areia);
+    border-radius: 18px;
+    background: linear-gradient(140deg, #fff6e8, #fae7d0);
+    box-shadow: 0 2px 8px #70421d16;
+  }
+
+  .cta-tramas {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.75rem 1rem;
+    background-color: var(--color-terracota);
+    color: var(--color-creme);
+    font-size: 0.875rem;
+    font-weight: 800;
+    transition: background-color 150ms ease;
+  }
+
+  .cta-tramas:hover {
+    background-color: var(--color-terracota-escuro);
+  }
+}
+
+@media (min-width: 32rem) {
+  .phone-stage {
+    padding-block: 12px;
+  }
+
+  .phone-frame {
+    --phone-height: min(844px, calc(100dvh - 24px));
+    width: 390px;
+    border: 1px solid var(--color-areia);
+    border-radius: 32px;
+    box-shadow: 0 24px 80px #63321024, 0 3px 15px #63321019;
+  }
 }
 
 /* Textura sutil de papel/fibra natural */

@@ -131,10 +131,11 @@ export default function FairsMap() {
   }, [currentId, mapReady]);
 
   return (
-    <div className="space-y-6 pb-4">
+    <div className="space-y-3 pb-4">
       <header>
-        <h1 className="font-display text-3xl font-semibold text-marrom">Mapa de feiras</h1>
-        <p className="mt-1 text-sm text-marrom/60">
+        <h1 className="font-display text-2xl font-semibold text-marrom">Mapa de feiras</h1>
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-areia bg-bege px-3 py-1.5 text-xs font-bold text-marrom">
+          <MapPin size={14} aria-hidden="true" />
           Feiras artesanais em {USER_LOCATION.city}/{USER_LOCATION.state}.
         </p>
       </header>
@@ -153,12 +154,12 @@ export default function FairsMap() {
           </p>
         </div>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid gap-4">
           {/* Mapa geográfico */}
-          <div className="relative">
+          <div className="relative isolate">
             <div
               ref={mapEl}
-              className="h-[22rem] w-full overflow-hidden rounded-3xl border border-areia/70 shadow-sm sm:h-[26rem]"
+              className="h-[19rem] w-full overflow-hidden rounded-2xl border border-areia/70 shadow-sm"
               role="application"
               aria-label="Mapa de feiras artesanais"
             />
@@ -167,7 +168,7 @@ export default function FairsMap() {
                 <MapPin size={30} className="text-marrom/40" aria-hidden="true" />
                 <p className="text-sm font-bold text-marrom">Não foi possível carregar o mapa</p>
                 <p className="max-w-xs text-xs text-marrom/60">
-                  Verifique sua conexão — os tiles do OpenStreetMap precisam de internet. A lista de eventos continua acessível ao lado.
+                  Verifique sua conexão — o mapa precisa de internet. A lista de eventos continua acessível abaixo.
                 </p>
                 <button
                   type="button"

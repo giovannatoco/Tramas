@@ -3,7 +3,7 @@ import { Banknote, Package, TrendingUp, Wallet as WalletIcon } from 'lucide-reac
 import { formatPrice } from '../data/mock';
 import { COMMISSION_STATUS_LABELS, SELLER_ID, useApp, ORDER_STATUS_LABELS } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
-import { StitchDivider } from '../components/Ornament';
+import { BotanicalSprig, StitchDivider } from '../components/Ornament';
 
 const brl = formatPrice;
 const COST_RATIO = 0.55; // estimativa de custo de produção — demonstrativo
@@ -92,11 +92,12 @@ export default function Wallet() {
   ];
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-5">
+      <header className="warm-card relative isolate flex flex-wrap items-start justify-between gap-3 overflow-hidden p-4">
+        <BotanicalSprig className="absolute -right-7 -top-6 -z-10 w-24 rotate-30 opacity-55" />
         <div>
-          <h1 className="font-display text-3xl font-semibold text-marrom">Minha carteira</h1>
-          <p className="mt-1 text-sm text-marrom/60">Painel financeiro da {ARTISAN_BRAND} — demonstrativo, sem movimentação bancária real.</p>
+          <h1 className="font-display text-2xl font-semibold text-marrom">Minha carteira</h1>
+          <p className="mt-1 pr-12 text-sm text-marrom/70">Painel financeiro da {ARTISAN_BRAND} — demonstrativo, sem movimentação bancária real.</p>
         </div>
         <div className="flex gap-2" role="group" aria-label="Filtrar por período">
           {([['30', '30 dias'], ['90', '90 dias'], ['tudo', 'Tudo']] as const).map(([k, lbl]) => (
@@ -118,12 +119,12 @@ export default function Wallet() {
       </p>
 
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map(({ icon: Icon, label, value, sub }) => (
-          <li key={label} className="rounded-2xl border border-areia/70 bg-white/80 p-4 shadow-sm">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-bege text-terracota"><Icon size={17} aria-hidden="true" /></span>
-            <p className="mt-2 text-xs font-bold text-marrom/50">{label}</p>
-            <p className="font-display text-xl font-semibold text-marrom">{value}</p>
-            <p className="text-[11px] text-marrom/45">{sub}</p>
+        {cards.map(({ icon: Icon, label, value, sub }, index) => (
+          <li key={label} className={`flex min-w-0 flex-col items-center rounded-2xl border border-areia/70 p-3 text-center shadow-sm ${index === 0 ? 'bg-terracota text-creme' : 'bg-bege text-marrom'}`}>
+            <Icon size={20} aria-hidden="true" />
+            <p className="mt-2 text-xs font-bold">{label}</p>
+            <p className="font-display text-lg font-semibold [overflow-wrap:anywhere]">{value}</p>
+            <p className="text-[11px] opacity-90">{sub}</p>
           </li>
         ))}
       </ul>

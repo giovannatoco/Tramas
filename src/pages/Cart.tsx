@@ -34,7 +34,9 @@ export default function Cart() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="font-display text-3xl font-semibold text-marrom">Sua sacola</h1>
+      <h1 className="flex items-center gap-2 font-display text-2xl font-semibold text-marrom">
+        <ShoppingBag size={22} className="text-terracota" aria-hidden="true" /> Minha sacola
+      </h1>
 
       <ul className="space-y-3">
         {items.map(({ product, qty }) => {
@@ -43,13 +45,13 @@ export default function Cart() {
           return (
             <li
               key={product.id}
-              className="flex gap-4 rounded-2xl border border-areia/70 bg-white/80 p-3 shadow-sm"
+              className="warm-card flex gap-3 p-3"
             >
               <Link to={`/produtos/${product.id}`} className="shrink-0">
                 <img
                   src={product.image}
                   alt={product.name}
-                  className="h-24 w-24 rounded-xl object-cover sm:h-28 sm:w-28"
+                  className="size-21 rounded-xl object-cover"
                 />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
@@ -60,7 +62,7 @@ export default function Cart() {
                   {category?.name} · {product.technique}
                 </p>
                 <p className="mt-1 text-sm font-bold text-terracota">{formatPrice(product.price)}</p>
-                <div className="mt-auto flex items-center justify-between pt-2">
+                <div className="mt-auto flex flex-wrap items-center justify-between pt-2">
                   <div className="flex items-center gap-2" aria-label={`Quantidade de ${product.name}`}>
                     <button
                       type="button"
@@ -99,7 +101,7 @@ export default function Cart() {
 
       <StitchDivider />
 
-      <div className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm">
+      <div className="warm-card p-4">
         <div className="flex items-center justify-between">
           <span className="font-display text-lg font-semibold text-marrom">Subtotal</span>
           <span className="font-display text-2xl font-bold text-terracota">{formatPrice(cartTotal)}</span>
@@ -110,7 +112,7 @@ export default function Cart() {
         <button
           type="button"
           onClick={() => navigate('/checkout')}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-terracota px-6 py-3.5 text-base font-bold text-creme shadow-md transition hover:bg-terracota-escuro"
+          className="cta-tramas mt-4"
         >
           Finalizar compra
           <ArrowRight size={18} aria-hidden="true" />

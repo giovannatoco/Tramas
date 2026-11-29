@@ -15,7 +15,9 @@ export default function Orders() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="font-display text-3xl font-semibold text-marrom">Meus pedidos</h1>
+        <h1 className="flex items-center gap-2 font-display text-2xl font-semibold text-marrom">
+          <Package size={22} className="text-terracota" aria-hidden="true" /> Meus pedidos
+        </h1>
         <p className="mt-1 text-sm text-marrom/60">
           Acompanhe cada encomenda desde a confirmação até a entrega.
         </p>
@@ -37,7 +39,7 @@ export default function Orders() {
               <li
                 key={order.id}
                 id={`pedido-${order.id}`}
-                className={`rounded-2xl border bg-white/80 p-5 shadow-sm ${
+                className={`warm-card p-4 ${
                   order.id === highlightId ? 'border-terracota ring-2 ring-terracota/30' : 'border-areia/70'
                 }`}
               >

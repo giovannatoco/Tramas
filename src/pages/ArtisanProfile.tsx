@@ -42,7 +42,7 @@ export default function ArtisanProfile() {
 
   return (
     <div
-      className="space-y-8"
+      className="space-y-5"
       style={{ '--marca-primary': theme.primary, '--marca-accent': theme.accent } as React.CSSProperties}
     >
       <Link
@@ -58,7 +58,7 @@ export default function ArtisanProfile() {
         className="overflow-hidden rounded-3xl border shadow-sm"
         style={{ borderColor: theme.accent + '55', backgroundColor: theme.background }}
       >
-        <div className="relative h-44 overflow-hidden sm:h-56" style={{ backgroundColor: theme.primary }}>
+        <div className="relative h-48 overflow-hidden" style={{ backgroundColor: theme.primary }}>
           {(theme.cover ?? artisan.cover) && (
             <img
               src={theme.cover ?? artisan.cover}
@@ -68,26 +68,26 @@ export default function ArtisanProfile() {
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-marrom/50 to-transparent" aria-hidden="true" />
         </div>
-        <div className="relative px-5 pb-5 sm:px-8">
-          <div className="-mt-14 flex flex-wrap items-end justify-between gap-4 sm:-mt-16">
-            <div className="flex items-end gap-4">
+        <div className="relative px-4 pb-4">
+          <div className="-mt-9 flex flex-col items-center gap-3 text-center">
+            <div className="flex w-full flex-col items-center gap-2.5">
               {theme.logo ? (
                 <img
                   src={theme.logo}
                   alt={`Logotipo de ${artisan.brand}`}
-                  className="h-28 w-28 rounded-3xl border-4 object-cover shadow-md sm:h-32 sm:w-32"
+                  className="size-18 rounded-full border-4 object-cover shadow-md"
                   style={{ borderColor: theme.background, backgroundColor: theme.secondary }}
                 />
               ) : theme.avatar ?? artisan.avatar ? (
                 <img
                   src={theme.avatar ?? artisan.avatar}
                   alt={`Foto de ${artisan.name}`}
-                  className="h-28 w-28 rounded-full border-4 object-cover shadow-md sm:h-32 sm:w-32"
+                  className="size-18 rounded-full border-4 object-cover shadow-md"
                   style={{ borderColor: theme.background }}
                 />
               ) : (
                 <span
-                  className={`grid h-28 w-28 place-items-center rounded-full border-4 text-3xl font-bold shadow-md sm:h-32 sm:w-32 ${fontClass}`}
+                  className={`grid size-18 place-items-center rounded-full border-4 text-2xl font-bold shadow-md ${fontClass}`}
                   style={{ borderColor: theme.background, backgroundColor: theme.primary, color: theme.background }}
                   aria-hidden="true"
                 >
@@ -95,7 +95,7 @@ export default function ArtisanProfile() {
                 </span>
               )}
               <div className="pb-1">
-                <h1 className={`flex items-center gap-2 text-2xl font-semibold sm:text-3xl ${fontClass}`} style={{ color: theme.secondary }}>
+                <h1 className={`flex items-center justify-center gap-2 text-2xl font-semibold ${fontClass}`} style={{ color: theme.secondary }}>
                   {artisan.brand}
                   <BadgeCheck size={22} style={{ color: theme.primary }} aria-label="Marca verificada" />
                 </h1>
@@ -112,14 +112,14 @@ export default function ArtisanProfile() {
                   <MapPin size={14} style={{ color: theme.primary }} aria-hidden="true" />
                   {artisan.location} · {artisan.craft}
                 </p>
-                <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: theme.primary }}>
+                <p className="mt-1 flex items-center justify-center gap-1.5 text-sm font-semibold" style={{ color: theme.primary }}>
                   <Star size={14} fill="currentColor" aria-hidden="true" />
                   {artisan.rating.toFixed(1)}
                   <span className="font-normal opacity-60">({artisan.reviews} avaliações)</span>
                 </p>
               </div>
             </div>
-            <div className="flex gap-2 pb-1">
+            <div className="grid w-full grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => toggleFollow(artisan.id)}
@@ -136,7 +136,7 @@ export default function ArtisanProfile() {
               <button
                 type="button"
                 onClick={openChat}
-                className="inline-flex items-center gap-2 rounded-full border-2 px-5 py-2.5 text-sm font-bold transition hover:opacity-80"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 px-2 py-2.5 text-sm font-bold transition hover:opacity-80"
                 style={{ borderColor: theme.primary, color: theme.primary }}
               >
                 <MessageCircle size={15} aria-hidden="true" />

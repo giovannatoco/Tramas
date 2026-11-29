@@ -14,7 +14,7 @@ import {
 import { useApp, SELLER_ID } from '../store/AppContext';
 import { ARTISANS, formatPrice } from '../data/mock';
 import { OrderStatusBadge } from '../components/OrderBits';
-import { StitchDivider } from '../components/Ornament';
+import { BotanicalSprig, StitchDivider } from '../components/Ornament';
 import { SectionHeader } from '../components/SectionHeader';
 
 interface Shortcut {
@@ -105,14 +105,16 @@ export default function SellerDashboard() {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/* Cabeçalho */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="warm-card relative isolate flex flex-wrap items-center justify-between gap-3 overflow-hidden p-4 pr-15">
+        <BotanicalSprig className="absolute -right-5 -bottom-5 -z-10 w-25 rotate-10 opacity-85" />
         <div>
           <p className="text-sm font-semibold text-marrom/60">Área da produtora</p>
-          <h1 className="font-display text-3xl font-semibold text-marrom">
-            Olá, Dona Nega! Que tal vender mais hoje?
+          <h1 className="font-display text-2xl font-semibold text-marrom">
+            Meu painel
           </h1>
+          <p className="mt-1 text-sm font-bold text-verde-tramas">Casa da Nega</p>
         </div>
         <Link
           to="/artesana/a2"
@@ -124,13 +126,13 @@ export default function SellerDashboard() {
       </header>
 
       {/* Resumo */}
-      <section aria-label="Resumo da loja" className="grid grid-cols-3 gap-3">
+      <section aria-label="Resumo da loja" className="grid grid-cols-3 gap-2">
         {stats.map((s) => (
           <div
             key={s.label}
-            className="rounded-2xl border border-areia/70 bg-white/80 p-4 text-center shadow-sm"
+            className="warm-card min-w-0 px-1.5 py-3 text-center"
           >
-            <p className="font-display text-xl font-semibold text-terracota sm:text-2xl">{s.value}</p>
+            <p className="font-display text-base font-semibold text-terracota [overflow-wrap:anywhere]">{s.value}</p>
             <p className="mt-1 text-xs font-bold text-marrom/60">{s.label}</p>
           </div>
         ))}
