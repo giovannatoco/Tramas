@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { useApp, SELLER_ID } from '../store/AppContext';
 import { ARTISANS, CATEGORIES, REGIONS, TECHNIQUES } from '../data/mock';
 import type { Region } from '../types';
 import { StitchDivider } from '../components/Ornament';
+import { ScreenHeading } from '../components/MobileBits';
 
 const GALLERY = [
   '/images/cesta-palha-3.jpg',
@@ -80,22 +81,35 @@ export default function ProductForm() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link
-        to="/vender/produtos"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-marrom/60 transition hover:text-terracota"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Voltar para Meus produtos
-      </Link>
-      <h1 className="mt-2 font-display text-3xl font-semibold text-marrom">
-        {isEdit ? 'Editar produto' : 'Novo produto'}
-      </h1>
-      <p className="mt-1 text-sm text-marrom/60">
+      <ScreenHeading title={isEdit ? 'Editar produto' : 'Novo produto'} back="/vender/produtos" />
+      <p className="mt-1 text-center text-sm text-marrom/60">
         Peças cadastradas aparecem na vitrine pública da {artisan?.brand}.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-        <section className="space-y-4 rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm" aria-label="Dados da peça">
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <details className="warm-card overflow-hidden">
+          <summary className="flex cursor-pointer items-center gap-3 p-3 font-bold">
+            <img src={image} alt="" className="size-20 rounded-xl object-cover" />
+            <span className="flex-1 leading-tight"><Camera size={18} className="mb-1 text-terracota" />Foto da peça<span className="mt-1 block text-xs font-normal">Escolher na galeria demonstrativa</span></span>
+          </summary>
+          <div role="group" aria-label="Fotos da galeria" className="grid grid-cols-4 gap-2 border-t border-areia p-3">
+            {GALLERY.map((src) => (
+              <button
+                key={src}
+                type="button"
+                onClick={() => setImage(src)}
+                aria-pressed={image === src}
+                aria-label={`Usar foto ${src.split('/').pop()}`}
+                className={`overflow-hidden rounded-xl border-2 transition ${
+                  image === src ? 'border-terracota ring-2 ring-terracota/30' : 'border-transparent hover:border-areia-escura'
+                }`}
+              >
+                <img src={src} alt="" className="aspect-square w-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </details>
+        <section className="warm-card space-y-3 p-4" aria-label="Dados da peça">
           <div>
             <label htmlFor="nome" className="mb-1.5 block text-sm font-bold text-marrom">
               Nome da peça
@@ -195,31 +209,6 @@ export default function ProductForm() {
               </select>
             </div>
           </div>
-        </section>
-
-        <section className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm" aria-labelledby="foto-titulo">
-          <h2 id="foto-titulo" className="font-display text-lg font-semibold text-marrom">
-            Foto da peça
-          </h2>
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {GALLERY.map((src) => (
-              <button
-                key={src}
-                type="button"
-                onClick={() => setImage(src)}
-                aria-pressed={image === src}
-                aria-label={`Usar foto ${src.split('/').pop()}`}
-                className={`overflow-hidden rounded-xl border-2 transition ${
-                  image === src ? 'border-terracota ring-2 ring-terracota/30' : 'border-transparent hover:border-areia-escura'
-                }`}
-              >
-                <img src={src} alt="" className="aspect-square w-full object-cover" />
-              </button>
-            ))}
-          </div>
-          <p className="mt-2 text-xs text-marrom/50">
-            Demonstração: upload de fotos próprias estará disponível em breve.
-          </p>
         </section>
 
         <StitchDivider />

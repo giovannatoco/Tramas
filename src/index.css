@@ -24,8 +24,8 @@
   --color-areia: #ebc9a5;
   --color-areia-escura: #d9b98c;
 
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-sans: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Alegreya", Georgia, "Times New Roman", serif;
+  --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -37,6 +37,27 @@ body {
   background-color: var(--color-creme);
   color: var(--color-marrom);
   -webkit-font-smoothing: antialiased;
+}
+
+.tramas-large-text {
+  font-size: 112.5%;
+}
+
+.tramas-contrast {
+  --color-marrom: #261109;
+  --color-terracota: #7a220a;
+  --color-oliva: #344615;
+  --color-creme: #fffaf0;
+  --color-bege: #f3e0c6;
+  --color-areia: #b0916e;
+}
+
+.tramas-reduced-motion *,
+.tramas-reduced-motion *::before,
+.tramas-reduced-motion *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
 }
 
 .phone-stage {

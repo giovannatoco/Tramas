@@ -37,7 +37,7 @@ function CompactLink({ to, label, desc, icon: Icon, badge }: {
 export default function Profile() {
   const { orders, cartCount, currentUser, logout, commissions, conversations } = useApp();
   const navigate = useNavigate();
-  const activeOrders = orders.filter((o) => o.status !== 'entregue').length;
+  const activeOrders = orders.filter((o) => o.status !== 'entregue' && o.status !== 'recusado').length;
   const activeCommissions = commissions.filter((c) => !['concluida', 'cancelada'].includes(c.status)).length;
   const unreadChats = conversations.reduce((s, c) => s + c.unread, 0);
   const initials = currentUser
@@ -58,7 +58,8 @@ export default function Profile() {
     { to: '/carteira', label: 'Minha carteira', desc: 'Faturamento e lucro estimado', icon: Wallet },
     { to: '/assistente', label: 'Assistente', desc: 'Precificação e identidade', icon: Sparkles },
     { to: '/notificacoes', label: 'Notificações', desc: 'Avisos e novidades', icon: Bell },
-    { to: '/configuracoes', label: 'Configurações', desc: 'Preferências e acessibilidade', icon: Settings },
+    { to: '/configuracoes', label: 'Acessibilidade', desc: 'Preferências de leitura e navegação', icon: Settings },
+    { to: '/planos', label: 'Planos e créditos', desc: 'Compare Gratuito e Premium', icon: Sparkles },
   ];
 
   return (

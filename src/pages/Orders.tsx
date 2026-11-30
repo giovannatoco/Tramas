@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Package } from 'lucide-react';
 import { useApp, getArtisan, ORDER_STATUS_LABELS } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
@@ -87,6 +87,11 @@ export default function Orders() {
                 <p className="mt-3 text-xs text-marrom/50">
                   Pagamento: {order.payment} · Entrega em {order.address}
                 </p>
+                <div className="mt-3 flex flex-wrap gap-3 text-sm font-bold text-terracota">
+                  <Link to={`/pedidos/${order.id}`}>Acompanhar</Link>
+                  <Link to={`/pedidos/${order.id}/reclamacao`}>Abrir reclamação</Link>
+                  <Link to={`/pedidos/${order.id}/avaliar`}>Avaliar</Link>
+                </div>
               </li>
             );
           })}

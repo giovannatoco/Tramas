@@ -1,137 +1,50 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Bell, Package } from 'lucide-react';
 import { useApp, SELLER_ID, ORDER_STATUS_LABELS, type OrderStatus } from '../store/AppContext';
-import { getArtisan } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
 import { OrderProgress, OrderStatusBadge } from '../components/OrderBits';
-import { StitchDivider } from '../components/Ornament';
+import { ScreenHeading, SprigFooter, outlinePill } from '../components/MobileBits';
+
+const TABS: { label: string; statuses: OrderStatus[] }[] = [
+  { label: 'Novos', statuses: ['aguardando'] },
+  { label: 'Em produção', statuses: ['confirmado', 'em_producao'] },
+  { label: 'Enviados', statuses: ['enviado'] },
+  { label: 'Concluídos', statuses: ['entregue', 'recusado'] },
+];
+
+const NEXT: Partial<Record<OrderStatus, OrderStatus>> = { confirmado: 'em_producao', em_producao: 'enviado', enviado: 'entregue' };
 
 export default function SellerOrders() {
-  const { orders, advanceOrderStatus } = useApp();
-  const seller = getArtisan(SELLER_ID);
-  const [filter, setFilter] = useState<'todos' | 'ativos' | 'entregues'>('ativos');
-
-  const mine = orders.filter((o) => o.artisanId === SELLER_ID);
-  const filtered = mine.filter((o) =>
-    filter === 'todos' ? true : filter === 'entregues' ? o.status === 'entregue' : o.status !== 'entregue',
-  );
-
-  const nextStatus = (s: OrderStatus): OrderStatus | null => {
-    const flow: OrderStatus[] = ['aguardando', 'confirmado', 'em_producao', 'enviado', 'entregue'];
-    const idx = flow.indexOf(s);
-    return idx >= 0 && idx < flow.length - 1 ? flow[idx + 1] : null;
-  };
-
+  const { orders, advanceOrderStatus, declineOrder } = useApp();
+  const [tab, setTab] = useState(0);
+  const [alert, setAlert] = useState('');
+  const filtered = orders.filter(o => o.artisanId === SELLER_ID && TABS[tab].statuses.includes(o.status));
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-semibold text-marrom">Meus pedidos</h1>
-          <p className="mt-1 text-sm text-marrom/60">
-            Gerencie encomendas e avance o status de cada pedido.
-          </p>
-        </div>
-        <div className="flex gap-2" role="group" aria-label="Filtrar pedidos">
-          {(
-            [
-              ['ativos', 'Ativos'],
-              ['entregues', 'Entregues'],
-              ['todos', 'Todos'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setFilter(key)}
-              aria-pressed={filter === key}
-              className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-                filter === key ? 'bg-marrom text-creme' : 'bg-white text-marrom/70 hover:bg-bege'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+    <div className="space-y-3">
+      <ScreenHeading title="Meus pedidos" back="/vender" action={<Link to="/notificacoes" aria-label="Notificações"><Bell size={18} /></Link>} />
+      <div className="grid grid-cols-4 gap-1" role="group" aria-label="Filtrar pedidos">
+        {TABS.map(({ label }, i) => <button type="button" key={label} aria-pressed={tab === i} onClick={() => { setTab(i); setAlert(''); }} className={`rounded-full px-1 py-2 text-[11px] font-extrabold ${tab === i ? 'bg-terracota text-creme' : 'bg-bege'}`}>{label}</button>)}
       </div>
-
-      {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-areia-escura bg-white/60 p-10 text-center">
-          <p className="font-display text-lg font-semibold text-marrom">Nenhum pedido por aqui</p>
-          <p className="mt-1 text-sm text-marrom/60">
-            Quando uma compradora finalizar uma compra das suas peças, o pedido aparece nesta lista.
-          </p>
-        </div>
-      ) : (
-        <ul className="space-y-4">
-          {filtered.map((order) => {
-            const next = nextStatus(order.status);
+      {alert && <p role="status" className="rounded-xl bg-oliva/15 p-2 text-center text-sm text-oliva">{alert}</p>}
+      {filtered.length === 0 ? <div className="warm-card p-6 text-center"><Package className="mx-auto mb-2 text-terracota" /><p className="font-bold">Nenhum pedido nesta etapa.</p></div> : (
+        <ul className="space-y-3">
+          {filtered.map(order => {
+            const next = NEXT[order.status];
             return (
-              <li
-                key={order.id}
-                className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-display text-lg font-semibold text-marrom">
-                      Pedido {order.id}
-                    </p>
-                    <p className="text-sm text-marrom/60">
-                      {order.buyerName} · {order.createdAt}
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <OrderStatusBadge status={order.status} />
-                    <p className="mt-1 font-display text-lg font-bold text-terracota">
-                      {formatPrice(order.total)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <OrderProgress status={order.status} />
-                  <p className="mt-1.5 text-xs font-semibold text-marrom/50">
-                    {ORDER_STATUS_LABELS[order.status]}
-                  </p>
-                </div>
-
-                <ul className="mt-4 space-y-2 border-t border-areia/50 pt-4">
-                  {order.items.map((item) => (
-                    <li key={item.productId} className="flex items-center gap-3">
-                      <img src={item.image} alt={item.name} className="h-12 w-12 rounded-lg object-cover" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-marrom">{item.name}</p>
-                        <p className="text-xs text-marrom/50">Quantidade: {item.qty}</p>
-                      </div>
-                      <span className="text-sm font-bold text-marrom">
-                        {formatPrice(item.price * item.qty)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-areia/50 pt-4">
-                  <p className="text-xs text-marrom/50">
-                    Entrega em {order.address} · Pagamento: {order.payment}
-                  </p>
-                  {next && (
-                    <button
-                      type="button"
-                      onClick={() => advanceOrderStatus(order.id)}
-                      className="rounded-full bg-terracota px-5 py-2 text-sm font-bold text-creme transition hover:bg-terracota-escuro"
-                    >
-                      Marcar como {ORDER_STATUS_LABELS[next].toLowerCase()}
-                    </button>
-                  )}
-                </div>
+              <li key={order.id} className="warm-card space-y-3 p-3">
+                <div className="flex items-center justify-between gap-2"><p className="font-display font-bold">{order.buyerName}</p><OrderStatusBadge status={order.status} /></div>
+                <ul className="space-y-1.5">{order.items.map(item => <li key={item.productId} className="flex items-center gap-2"><img src={item.image} alt="" className="size-16 shrink-0 rounded-lg object-cover" /><div className="min-w-0 flex-1"><p className="text-sm font-bold">{item.name}</p><small>{item.qty} un. · {order.payment}</small></div></li>)}</ul>
+                <p className="flex justify-between gap-2 text-xs"><span>{order.id} · {order.createdAt}</span><strong className="text-sm text-terracota">{formatPrice(order.total)}</strong></p>
+                <OrderProgress status={order.status} />
+                <p className="text-xs">Entrega: {order.address}</p>
+                {order.status === 'aguardando' ? <div className="grid grid-cols-2 gap-2"><button type="button" className="cta-tramas bg-oliva" onClick={() => { advanceOrderStatus(order.id); setAlert('Pedido aceito. Veja a aba Em produção.'); }}>Aceitar</button><button type="button" className={outlinePill} onClick={() => { declineOrder(order.id); setAlert('Pedido recusado. Veja a aba Concluídos.'); }}>Recusar</button></div> : next && <button type="button" className="cta-tramas" onClick={() => advanceOrderStatus(order.id)}>Marcar como {ORDER_STATUS_LABELS[next].toLowerCase()}</button>}
               </li>
             );
           })}
         </ul>
       )}
-
-      <StitchDivider />
-      <p className="text-center text-xs text-marrom/50">
-        {seller?.brand}: atualizações de status são visíveis para a compradora em tempo real.
-      </p>
+      <SprigFooter />
     </div>
   );
 }

@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
-  Check, Copy, Palette, Percent, Sparkles, Tag, Wand2,
+  Check, Copy, Flower2, Palette, Percent, Sparkles, Sun, Tag, Wand2, Wheat,
 } from 'lucide-react';
 import { CATEGORIES, formatPrice } from '../data/mock';
 import { SELLER_ID, useApp } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
 import { BotanicalSprig, StitchDivider } from '../components/Ornament';
+import { ScreenHeading, outlinePill } from '../components/MobileBits';
+import { useLocalSetting } from '../store/useLocalSetting';
 
 const brl = (v: number) => formatPrice(v);
 
@@ -60,14 +62,22 @@ function PricingTool() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm" aria-label="Dados da peça">
-        <h3 className="font-display text-lg font-semibold text-marrom">Sobre a peça</h3>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
+      <section className="warm-card relative overflow-hidden space-y-2 p-3" aria-label="Conversa de precificação">
+        <BotanicalSprig className="absolute -right-5 top-0 w-20 rotate-20 opacity-60" />
+        <p className="relative w-fit max-w-[78%] rounded-xl bg-creme p-2 text-sm font-bold">Quanto você gastou com material?</p>
+        <p className="relative ml-auto w-fit max-w-[85%] rounded-xl bg-areia/75 p-2 text-sm">{materialsCost ? `Gastei ${brl(result.mat)} em materiais.` : 'Informe o custo dos materiais abaixo.'}</p>
+        <p className="w-fit max-w-[85%] rounded-xl bg-creme p-2 text-sm font-bold">E quanto tempo você levou para produzir essa peça?</p>
+        {hours && <p className="ml-auto w-fit max-w-[85%] break-words rounded-xl bg-areia/75 p-2 text-sm">Cerca de {hours} horas.</p>}
+        <p className="text-xs">Demonstração guiada · cálculo local, sem envio de mensagens.</p>
+      </section>
+      <section className="warm-card p-4" aria-label="Dados da peça">
+        <h3 className="font-display text-lg font-semibold text-marrom">Adicione os custos</h3>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="col-span-2">
             <label htmlFor="pc-nome" className={label}>Nome do produto</label>
             <input id="pc-nome" className={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Bolsa de crochê colorida" />
           </div>
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <label htmlFor="pc-cat" className={label}>Categoria</label>
             <select id="pc-cat" className={field} value={category} onChange={(e) => setCategory(e.target.value)}>
               {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -89,11 +99,11 @@ function PricingTool() {
             <label htmlFor="pc-emb" className={label}>Embalagem (R$)</label>
             <input id="pc-emb" inputMode="decimal" className={field} value={packaging} onChange={(e) => setPackaging(e.target.value)} placeholder="0,00" />
           </div>
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <label htmlFor="pc-extra" className={label}>Outros custos — frete, taxas, imprevistos (R$)</label>
             <input id="pc-extra" inputMode="decimal" className={field} value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="0,00" />
           </div>
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <label htmlFor="pc-margem" className={label}>Margem de lucro desejada (%)</label>
             <input id="pc-margem" inputMode="numeric" className={field} value={margin} onChange={(e) => setMargin(e.target.value)} />
             <p className="mt-1 text-xs text-marrom/50">Sugestão para começar: 50%. Peças muito artesanais podem usar 60–80%.</p>
@@ -201,7 +211,13 @@ interface Suggestion {
   apply?: () => void;
 }
 
-function IdentityTool() {
+const LOGOS = [
+  { name: 'Flor', icon: Flower2, path: '<circle cx="32" cy="32" r="8"/><path d="M32 6v16M32 42v16M6 32h16m20 0h16M13 13l12 12m14 14 12 12m0-38L39 25M25 39 13 51"/>' },
+  { name: 'Trigo', icon: Wheat, path: '<path d="M11 53 49 15M22 42C9 38 17 24 29 35c-4-13 7-20 14-12-3-9 2-16 10-15 3 10-2 16-10 15 9 6 2 18-10 15 4 9-4 16-13 12"/>' },
+  { name: 'Sol', icon: Sun, path: '<circle cx="32" cy="32" r="13"/><path d="M32 4v8m0 40v8M4 32h8m40 0h8M12 12l6 6m28 28 6 6m0-40-6 6M18 46l-6 6"/>' },
+] as const;
+
+function IdentityTool({ credits, spend }: { credits: number; spend: () => void }) {
   const { getBrandTheme, saveBrandTheme } = useApp();
   const theme = getBrandTheme(SELLER_ID);
 
@@ -214,6 +230,13 @@ function IdentityTool() {
   const [colorPref, setColorPref] = useState('terrosas');
   const [result, setResult] = useState<Suggestion[] | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const [logo, setLogo] = useState(0);
+  const [generation, setGeneration] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const paletteIndex = colorPref === 'oliva' ? 1 : colorPref === 'azul' ? 2 : colorPref === 'vinho' ? 3 : colorPref === 'grafite' ? 4 : 0;
+  const selectedPalette = PALETTES[(paletteIndex + generation) % PALETTES.length];
+  const suggestedFont = style === 'Moderna' ? 'moderna' : 'serifada';
+  const suggestedSlogan = result?.find(s => s.title === 'Slogan')?.body ?? 'Feito à mão, feito no Brasil.';
 
   const copy = async (key: string, text: string) => {
     try {
@@ -230,9 +253,7 @@ function IdentityTool() {
     const name = brandName.trim() || `${pick(NAME_PARTS_A, seed)} ${pick(NAME_PARTS_B, seed + 1)}`;
     const craftWords = CRAFT_WORDS[craft.toLowerCase()] ?? ['trama', 'fio', 'ponto'];
     const craftWord = pick(craftWords, seed + 2);
-    const palette =
-      PALETTES.find((p) => p.name.toLowerCase().includes(colorPref.slice(0, 4))) ??
-      PALETTES[seed % PALETTES.length];
+    const palette = selectedPalette;
 
     const suggestions: Suggestion[] = [
       {
@@ -303,6 +324,25 @@ function IdentityTool() {
   const label = 'mb-1 block text-xs font-bold uppercase tracking-wide text-marrom/60';
 
   return (
+    <>
+      <div className="warm-card space-y-3 p-3">
+        <div className="flex items-center gap-2 text-sm font-bold"><Sparkles size={23} className="text-terracota" /> Que sensação você quer passar com sua marca?</div>
+        <div className="flex flex-wrap gap-1.5">{['Delicada', 'Rústica', 'Colorida', 'Moderna'].map((mood, i) => <button type="button" key={mood} aria-pressed={style === mood} onClick={() => { setStyle(mood); setColorPref(['oliva', 'terrosas', 'vinho', 'grafite'][i]); setSaved(false); }} className={`rounded-full px-3 py-1 text-xs font-bold ${style === mood ? 'bg-terracota text-creme' : 'bg-areia/55'}`}>{mood}</button>)}</div>
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Opções de logo">
+          {LOGOS.map(({ name, icon: Icon }, index) => <button type="button" key={name} aria-pressed={logo === index} onClick={() => { setLogo(index); setSaved(false); }} className={`grid justify-items-center gap-1 rounded-xl border p-2 text-xs font-bold ${logo === index ? 'border-terracota bg-bege' : 'border-areia bg-creme'}`}><Icon size={29} style={{ color: selectedPalette.colors[0] }} />{name}</button>)}
+        </div>
+        <div className="text-center text-sm"><p className="font-bold">Paleta de cores · {selectedPalette.name}</p><div className="my-1 flex justify-center gap-2">{selectedPalette.colors.map(color => <span key={color} title={color} className="size-5 rounded-full border border-marrom/15" style={{ backgroundColor: color }} />)}</div><p><strong>Fonte sugerida:</strong> {suggestedFont === 'moderna' ? 'Alegreya Sans' : 'Alegreya'}</p><p><strong>Slogan sugerido:</strong> {suggestedSlogan}</p></div>
+        <button type="button" disabled={credits < 3} onClick={() => { spend(); setGeneration(generation + 1); setLogo((logo + 1) % LOGOS.length); setSaved(false); }} className={`${outlinePill} w-full disabled:opacity-45`}>Gerar de novo · 3 créditos</button>
+        <button type="button" className="cta-tramas" onClick={() => {
+          const [primary, secondary, background, accent] = selectedPalette.colors;
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${background}"/><g fill="none" stroke="${primary}" stroke-width="4" stroke-linecap="round">${LOGOS[logo].path}</g></svg>`;
+          saveBrandTheme(SELLER_ID, { ...theme, primary, secondary, background, accent, font: suggestedFont, slogan: suggestedSlogan, logo: `data:image/svg+xml,${encodeURIComponent(svg)}` });
+          setSaved(true);
+        }}>Usar no meu perfil</button>
+        {saved && <p role="status" className="text-center text-sm text-oliva">Identidade aplicada à vitrine.</p>}
+      </div>
+      <details className="rounded-2xl border border-areia p-3">
+        <summary className="cursor-pointer text-sm font-bold">Personalizar sugestões</summary>
     <div className="space-y-5">
       <div className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm">
         <p className="text-sm font-bold text-marrom">Conte um pouco sobre sua marca</p>
@@ -411,46 +451,43 @@ function IdentityTool() {
           nada aqui é apresentado como resultado de IA.
         </p>
       </section>
-    </div>
+        </div>
+      </details>
+    </>
   );
 }
 
 /* ---------------- Página ---------------- */
 
 export default function Assistant() {
-  const [tab, setTab] = useState<'preco' | 'identidade'>('preco');
+  const { pathname } = useLocation();
+  const identity = pathname.endsWith('/identidade');
+  const [credits, setCredits] = useLocalSetting('tramas-assistant-credits', 12);
 
   return (
     <div className="space-y-5">
-      <header className="warm-card relative isolate overflow-hidden p-4 pr-16">
-        <BotanicalSprig className="absolute -right-6 top-0 -z-10 w-25 rotate-25 opacity-85" />
-        <h1 className="font-display text-2xl font-semibold text-marrom">Assistente da produtora</h1>
-        <p className="mt-1 text-sm text-marrom/60">
-          Ferramentas para precificar com justiça e construir a identidade da sua marca.
-        </p>
-      </header>
-
-      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Ferramentas do assistente">
+      <ScreenHeading title={identity ? 'Identidade da marca' : 'Assistente de IA'} back="/vender" />
+      <p className="flex items-center justify-between text-xs"><span>Demonstração · sem IA externa.</span><Link to="/planos" className="rounded-full bg-laranja/20 px-2 py-1 font-extrabold text-terracota">✦ {credits} créditos</Link></p>
+      <nav className="grid grid-cols-2 gap-2" aria-label="Ferramentas do assistente">
         {([
           ['preco', 'Precificação justa', Percent],
           ['identidade', 'Identidade da marca', Palette],
         ] as const).map(([key, label, Icon]) => (
-          <button
+          <Link
             key={key}
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
+            to={key === 'identidade' ? '/assistente/identidade' : '/assistente'}
+            aria-current={identity === (key === 'identidade') ? 'page' : undefined}
             className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-extrabold transition ${
-              tab === key ? 'bg-terracota text-creme' : 'bg-white/80 text-marrom/70 hover:bg-bege'
+              identity === (key === 'identidade') ? 'bg-terracota text-creme' : 'bg-white/80 text-marrom/70 hover:bg-bege'
             }`}
           >
             <Icon size={16} aria-hidden="true" />
             {label}
-          </button>
+          </Link>
         ))}
-      </div>
+      </nav>
 
-      {tab === 'preco' ? <PricingTool /> : <IdentityTool />}
+      {identity ? <IdentityTool credits={credits} spend={() => setCredits(n => Math.max(0, n - 3))} /> : <PricingTool />}
 
       <StitchDivider />
       <SectionHeader title="Dica da semana" subtitle="Como a Dona Nega precifica" />

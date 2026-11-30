@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Rocket,
   CalendarDays,
   MessageSquareText,
   Package,
@@ -16,6 +17,7 @@ import { ARTISANS, formatPrice } from '../data/mock';
 import { OrderStatusBadge } from '../components/OrderBits';
 import { BotanicalSprig, StitchDivider } from '../components/Ornament';
 import { SectionHeader } from '../components/SectionHeader';
+import { outlinePill } from '../components/MobileBits';
 
 interface Shortcut {
   title: string;
@@ -93,7 +95,7 @@ export default function SellerDashboard() {
 
   const myProducts = products.filter((p) => p.artisanId === SELLER_ID);
   const myOrders = orders.filter((o) => o.artisanId === SELLER_ID);
-  const activeOrders = myOrders.filter((o) => o.status !== 'entregue');
+  const activeOrders = myOrders.filter((o) => o.status !== 'entregue' && o.status !== 'recusado');
   const recentOrders = [...myOrders]
     .sort((a, b) => b.id.localeCompare(a.id))
     .slice(0, 3);
@@ -124,6 +126,20 @@ export default function SellerDashboard() {
           <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </header>
+
+      <div className="grid grid-cols-2 gap-2">
+        <Link to="/vender/impulsionar" className={outlinePill}><Rocket size={14} /> Impulsionar peça</Link>
+        <Link to="/vender/feiras/nova" className={outlinePill}><CalendarDays size={14} /> Divulgar feira</Link>
+      </div>
+
+      <section className="warm-card overflow-hidden" aria-labelledby="primeira-peca">
+        <img src="/images/atelie-costura-3.jpg" alt="" className="h-24 w-full object-cover" />
+        <div className="p-3">
+          <h2 id="primeira-peca" className="font-display text-xl font-bold leading-tight">Vamos te ajudar a vender sua primeira peça</h2>
+          <p className="my-2 text-sm">Conta a história da sua marca e prepare a primeira peça da vitrine.</p>
+          <div className="grid grid-cols-2 gap-2"><Link to="/vender/boas-vindas" className="cta-tramas">Começar</Link><Link to="/assistente" className={outlinePill}>Pedir ajuda</Link></div>
+        </div>
+      </section>
 
       {/* Resumo */}
       <section aria-label="Resumo da loja" className="grid grid-cols-3 gap-2">

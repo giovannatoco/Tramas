@@ -1,4 +1,5 @@
-import { CalendarDays, MapPin, Users } from 'lucide-react';
+import { CalendarDays, ChevronRight, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { Fair } from '../types';
 
 export function FairCard({ fair }: { fair: Fair }) {
@@ -38,13 +39,12 @@ export function FairCard({ fair }: { fair: Fair }) {
             {fair.date}
           </li>
         </ul>
-        <button
-          type="button"
+        <Link
+          to={`/feiras/${fair.id}`}
           className="mt-3 inline-flex items-center gap-2 rounded-full border border-terracota px-4 py-1.5 text-sm font-bold text-terracota transition hover:bg-terracota hover:text-creme"
         >
-          <Users size={14} aria-hidden="true" />
-          Reservar produto
-        </button>
+          Ver feira <ChevronRight size={14} aria-hidden="true" />
+        </Link>
       </div>
     </article>
   );

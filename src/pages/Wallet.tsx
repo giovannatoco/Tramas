@@ -4,6 +4,8 @@ import { formatPrice } from '../data/mock';
 import { COMMISSION_STATUS_LABELS, SELLER_ID, useApp, ORDER_STATUS_LABELS } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
 import { BotanicalSprig, StitchDivider } from '../components/Ornament';
+import { Link } from 'react-router-dom';
+import { ScreenHeading } from '../components/MobileBits';
 
 const brl = formatPrice;
 const COST_RATIO = 0.55; // estimativa de custo de produção — demonstrativo
@@ -14,16 +16,14 @@ export default function Wallet() {
   const { orders, products, commissions } = useApp();
   const [period, setPeriod] = useState<Period>('tudo');
 
-  const sellerOrders = useMemo(() => orders.filter((o) => o.artisanId === SELLER_ID), [orders]);
+  const sellerOrders = useMemo(() => orders.filter((o) => o.artisanId === SELLER_ID && o.status !== 'recusado'), [orders]);
 
   const stats = useMemo(() => {
     // base de corte relativa à venda mais recente (dados demonstrativos com datas futuras)
     const dates = sellerOrders.map((o) => o.createdAt).sort();
-    const latest = dates[dates.length - 1] ? new Date(dates[dates.length - 1]) : new Date();
-    const days = period === 'tudo' ? Infinity : Number(period);
-    const cutoff = new Date(latest.getTime() - days * 86400000);
-
-    const inPeriod = sellerOrders.filter((o) => new Date(o.createdAt) >= cutoff);
+    const latest = Date.parse(dates[dates.length - 1] ?? '1970-01-01');
+    const cutoff = period === 'tudo' ? -Infinity : latest - Number(period) * 86400000;
+    const inPeriod = sellerOrders.filter(o => Date.parse(o.createdAt) >= cutoff);
     const paid = inPeriod.filter((o) => o.status !== 'aguardando');
     const pending = inPeriod.filter((o) => o.status === 'aguardando');
 
@@ -93,10 +93,10 @@ export default function Wallet() {
 
   return (
     <div className="space-y-5">
+      <ScreenHeading title="Minha carteira" back="/vender" />
       <header className="warm-card relative isolate flex flex-wrap items-start justify-between gap-3 overflow-hidden p-4">
         <BotanicalSprig className="absolute -right-7 -top-6 -z-10 w-24 rotate-30 opacity-55" />
         <div>
-          <h1 className="font-display text-2xl font-semibold text-marrom">Minha carteira</h1>
           <p className="mt-1 pr-12 text-sm text-marrom/70">Painel financeiro da {ARTISAN_BRAND} — demonstrativo, sem movimentação bancária real.</p>
         </div>
         <div className="flex gap-2" role="group" aria-label="Filtrar por período">
@@ -128,6 +128,7 @@ export default function Wallet() {
           </li>
         ))}
       </ul>
+      <Link to="/planos" className="cta-tramas">Conheça o plano Premium</Link>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Faturamento por mês */}

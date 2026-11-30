@@ -167,6 +167,7 @@ function CommissionCard({ c, sellerView }: { c: Commission; sellerView: boolean 
             Ver perfil da artesã
           </Link>
         )}
+        {!sellerView && <Link to={`/encomendas/${c.id}`} className="text-sm font-bold text-terracota hover:underline">Acompanhar encomenda</Link>}
       </div>
     </li>
   );

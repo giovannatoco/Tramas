@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, MapPin, RotateCcw, Store } from 'lucide-react';
-import { FAIRS, USER_LOCATION } from '../data/mock';
+import { Link, useSearchParams } from 'react-router-dom';
+import { USER_LOCATION } from '../data/mock';
 import { useApp } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
+import { ScreenHeading, mobileField, outlinePill } from '../components/MobileBits';
 
 // Leaflet carregado via CDN em index.html (sem dependência npm)
 declare global {
@@ -24,8 +26,11 @@ function pinIcon(active: boolean) {
 }
 
 export default function FairsMap() {
-  const { reservedFairIds, reserveFair } = useApp();
-  const [selected, setSelected] = useState<string | null>('f1');
+  const { fairs: availableFairs, reservedFairIds, reserveFair } = useApp();
+  const [params] = useSearchParams();
+  const requested = params.get('feira');
+  const [search, setSearch] = useState('');
+  const [selected, setSelected] = useState<string | null>(requested ?? 'f1');
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState(false);
   const [mapKey, setMapKey] = useState(0);
@@ -40,14 +45,16 @@ export default function FairsMap() {
 
   // Demo focada em Campinas: apenas feiras da cidade
   const fairs = useMemo(
-    () => FAIRS.filter((f) => f.city === 'Campinas' && f.state === 'SP'),
-    [],
+    () => availableFairs.filter((f) => (f.id === requested || (f.city === USER_LOCATION.city && f.state === USER_LOCATION.state)) && `${f.name} ${f.city}`.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR'))),
+    [availableFairs, requested, search],
   );
 
   const current = fairs.find((f) => f.id === selected) ?? fairs[0];
+  const hasResults = fairs.length > 0;
 
   // Inicializa o mapa uma vez (e a cada "tentar novamente")
   useEffect(() => {
+    if (!hasResults) return;
     if (!mapEl.current || !window.L) {
       setMapError(true);
       return;
@@ -82,7 +89,7 @@ export default function FairsMap() {
       setMapReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapKey]);
+  }, [mapKey, hasResults]);
 
   // Atualiza marcadores quando a lista filtrada muda
   useEffect(() => {
@@ -96,9 +103,13 @@ export default function FairsMap() {
     fairs.forEach((f) => {
       if (f.lat == null || f.lng == null) return;
       const active = selectedRef.current === f.id;
+      const popup = document.createElement('div');
+      const name = document.createElement('strong');
+      name.textContent = f.name;
+      popup.append(name, document.createElement('br'), `${f.city}/${f.state}`);
       const marker = L.marker([f.lat, f.lng], { icon: pinIcon(active) })
         .addTo(map)
-        .bindPopup(`<strong>${f.name}</strong><br/>${f.city}/${f.state}`);
+        .bindPopup(popup);
       marker.on('click', () => {
         setSelected(f.id);
         map.setView([f.lat!, f.lng!], Math.max(map.getZoom(), 12), { animate: true });
@@ -132,13 +143,8 @@ export default function FairsMap() {
 
   return (
     <div className="space-y-3 pb-4">
-      <header>
-        <h1 className="font-display text-2xl font-semibold text-marrom">Mapa de feiras</h1>
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-areia bg-bege px-3 py-1.5 text-xs font-bold text-marrom">
-          <MapPin size={14} aria-hidden="true" />
-          Feiras artesanais em {USER_LOCATION.city}/{USER_LOCATION.state}.
-        </p>
-      </header>
+      <ScreenHeading title="Mapa de feiras" back="/inicio" />
+      <input type="search" aria-label="Buscar feiras" placeholder="Feiras perto de você" className={`${mobileField} rounded-full`} value={search} onChange={e => setSearch(e.target.value)} />
 
       <p className="rounded-xl border border-laranja/40 bg-laranja/10 px-4 py-2.5 text-xs font-bold leading-relaxed text-terracota">
         Eventos demonstrativos fictícios. Pinos posicionados por latitude/longitude aproximada da cidade —
@@ -148,9 +154,9 @@ export default function FairsMap() {
       {fairs.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-areia-escura/40 bg-white/60 p-10 text-center">
           <MapPin size={28} className="mx-auto text-marrom/30" aria-hidden="true" />
-          <p className="mt-2 font-display text-lg font-semibold text-marrom">Nenhuma feira em Campinas</p>
+          <p className="mt-2 font-display text-lg font-semibold text-marrom">Nenhuma feira encontrada</p>
           <p className="mt-1 text-sm text-marrom/60">
-            Ainda não há eventos cadastrados na cidade. Novas feiras da região aparecerão aqui.
+            Tente outro nome ou consulte a lista de eventos.
           </p>
         </div>
       ) : (
@@ -249,6 +255,7 @@ export default function FairsMap() {
                     </p>
                   )}
                   <p className="mt-2 text-xs leading-relaxed text-marrom/65">{current.description}</p>
+                  <Link to={`/feiras/${current.id}`} className={`${outlinePill} mt-2 w-full`}>Ver detalhes da feira</Link>
                   <button
                     type="button"
                     onClick={() => reserveFair(current.id)}

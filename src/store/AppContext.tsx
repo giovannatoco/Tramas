@@ -7,12 +7,13 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { ARTISANS, PRODUCTS } from '../data/mock';
+import { ARTISANS, FAIRS, PRODUCTS } from '../data/mock';
 import type {
   BrandTheme,
   Commission,
   CommissionStatus,
   Conversation,
+  Fair,
   PostComment,
   Product,
   User,
@@ -32,7 +33,7 @@ export interface OrderItem {
   artisanId: string;
 }
 
-export type OrderStatus = 'aguardando' | 'confirmado' | 'em_producao' | 'enviado' | 'entregue';
+export type OrderStatus = 'aguardando' | 'confirmado' | 'em_producao' | 'enviado' | 'entregue' | 'recusado';
 
 export interface Order {
   id: string;
@@ -72,6 +73,7 @@ interface AppState {
   cartTotal: number;
   checkout: (data: { buyerName: string; address: string; payment: string }) => Order;
   advanceOrderStatus: (orderId: string) => void;
+  declineOrder: (orderId: string) => void;
   addProduct: (product: Omit<Product, 'id'>) => string;
   updateProduct: (id: string, patch: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
@@ -106,6 +108,8 @@ interface AppState {
   // feiras
   reservedFairIds: string[];
   reserveFair: (fairId: string) => void;
+  fairs: Fair[];
+  addFair: (fair: Omit<Fair, 'id'>) => string;
   // autenticação (demonstrativa)
   users: User[];
   currentUser: User | null;
@@ -158,6 +162,17 @@ const SEED_USERS: User[] = [
 ];
 
 const SEED_ORDERS: Order[] = [
+  {
+    id: 'TRM-1041',
+    buyerName: 'Ana Souza',
+    items: [{ productId: 'p3', name: 'Napperon de crochê em algodão', price: 64.9, image: '/images/renda-ponto-3.jpg', qty: 1, artisanId: 'a2' }],
+    total: 64.9,
+    address: 'Campinas/SP',
+    payment: 'Pix',
+    status: 'aguardando',
+    createdAt: '2026-11-21',
+    artisanId: 'a2',
+  },
   {
     id: 'TRM-1042',
     buyerName: 'Carla Mendes',
@@ -334,6 +349,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [postComments, setPostComments] = useState<Record<string, PostComment[]>>(() => loadJSON('tramas-post-comments', {}));
   const [followedIds, setFollowedIds] = useState<string[]>(() => loadJSON('tramas-following', []));
   const [reservedFairIds, setReservedFairIds] = useState<string[]>(() => loadJSON('tramas-fairs', []));
+  const [localFairs, setLocalFairs] = useState<Fair[]>(() => loadJSON('tramas-local-fairs', []));
+  const fairs = useMemo(() => [...localFairs, ...FAIRS], [localFairs]);
   const [users, setUsers] = useState<User[]>(() => loadJSON('tramas-users', SEED_USERS));
   const [currentUserId, setCurrentUserId] = useState<string | null>(() => loadJSON('tramas-user', null));
   const currentUser = useMemo(() => users.find((u) => u.id === currentUserId) ?? null, [users, currentUserId]);
@@ -349,6 +366,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem('tramas-post-comments', JSON.stringify(postComments)); }, [postComments]);
   useEffect(() => { localStorage.setItem('tramas-following', JSON.stringify(followedIds)); }, [followedIds]);
   useEffect(() => { localStorage.setItem('tramas-fairs', JSON.stringify(reservedFairIds)); }, [reservedFairIds]);
+  useEffect(() => { localStorage.setItem('tramas-local-fairs', JSON.stringify(localFairs)); }, [localFairs]);
   useEffect(() => { localStorage.setItem('tramas-users', JSON.stringify(users)); }, [users]);
   useEffect(() => { localStorage.setItem('tramas-user', JSON.stringify(currentUserId)); }, [currentUserId]);
 
@@ -411,11 +429,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const advanceOrderStatus = useCallback((orderId: string) => {
     setOrders((prev) =>
       prev.map((o) => {
-        if (o.id !== orderId) return o;
+        if (o.id !== orderId || o.status === 'recusado') return o;
         const idx = ORDER_STATUS_FLOW.indexOf(o.status);
         return { ...o, status: ORDER_STATUS_FLOW[Math.min(idx + 1, ORDER_STATUS_FLOW.length - 1)] };
       }),
     );
+  }, []);
+
+  const declineOrder = useCallback((orderId: string) => {
+    setOrders(prev => prev.map(o => o.id === orderId && o.status === 'aguardando' ? { ...o, status: 'recusado' } : o));
   }, []);
 
   const addProduct = useCallback((product: Omit<Product, 'id'>) => {
@@ -593,6 +615,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setReservedFairIds((prev) => (prev.includes(fairId) ? prev : [...prev, fairId]));
   }, []);
 
+  const addFair = useCallback((fair: Omit<Fair, 'id'>) => {
+    const id = `feira-${Date.now()}`;
+    setLocalFairs(prev => [{ ...fair, id }, ...prev]);
+    return id;
+  }, []);
+
   // ---------- autenticação (demonstrativa) ----------
   const login = useCallback(
     (email: string, password: string) => {
@@ -643,6 +671,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cartTotal,
       checkout,
       advanceOrderStatus,
+      declineOrder,
       addProduct,
       updateProduct,
       deleteProduct,
@@ -671,6 +700,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       unreadChatCount,
       reservedFairIds,
       reserveFair,
+      fairs,
+      addFair,
       users,
       currentUser,
       login,
@@ -679,12 +710,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       products, orders, cart, addToCart, removeFromCart, setCartQty, clearCart, cartCount, cartTotal,
-      checkout, advanceOrderStatus, addProduct, updateProduct, deleteProduct,
+      checkout, advanceOrderStatus, declineOrder, addProduct, updateProduct, deleteProduct,
       posts, savedPostIds, postComments, addPost, togglePostLike, togglePostSave, addPostComment,
       followedIds, toggleFollow, getBrandTheme, saveBrandTheme, resetBrandTheme,
       commissions, addCommission, advanceCommission, sendCommissionProposal, approveCommission, cancelCommission,
       conversations, ensureConversation, sendChatMessage, markConversationRead, unreadChatCount,
-      reservedFairIds, reserveFair, users, currentUser, login, register, logout,
+      reservedFairIds, reserveFair, fairs, addFair, users, currentUser, login, register, logout,
     ],
   );
 
@@ -703,6 +734,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   em_producao: 'Em produção',
   enviado: 'Enviado',
   entregue: 'Entregue',
+  recusado: 'Recusado',
 };
 
 export const SELLER_ID = 'a2'; // Dona Nega — Casa da Nega

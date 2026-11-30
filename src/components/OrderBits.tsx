@@ -7,6 +7,7 @@ const COLORS: Record<OrderStatus, string> = {
   em_producao: 'bg-laranja/20 text-terracota',
   enviado: 'bg-areia text-marrom',
   entregue: 'bg-oliva text-creme',
+  recusado: 'bg-terracota/15 text-terracota',
 };
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {

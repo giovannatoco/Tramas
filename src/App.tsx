@@ -28,7 +28,10 @@ import CommissionForm from './pages/CommissionForm';
 import Wallet from './pages/Wallet';
 import Fairs from './pages/Fairs';
 import FairsMap from './pages/FairsMap';
-import PlaceholderPage from './pages/Placeholder';
+import { Notifications, OrderFeedback, Tracking } from './pages/OrderExperience';
+import { AccessibilitySettings, Plans } from './pages/Preferences';
+import { BrandStory, ProducerTerms, PromoteProduct, PublishFair } from './pages/ProducerLaunch';
+import FairDetail from './pages/FairDetail';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -50,7 +53,11 @@ export default function App() {
                 <Route path="/sacola" element={<Cart />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/pedidos" element={<Orders />} />
+                <Route path="/pedidos/:id" element={<Tracking />} />
+                <Route path="/pedidos/:id/reclamacao" element={<OrderFeedback />} />
+                <Route path="/pedidos/:id/avaliar" element={<OrderFeedback review />} />
                 <Route path="/encomendas" element={<Commissions />} />
+                <Route path="/encomendas/:id" element={<Tracking />} />
                 <Route path="/encomenda/nova" element={<CommissionForm />} />
                 <Route path="/favoritos" element={<Favorites />} />
                 <Route path="/perfil" element={<Profile />} />
@@ -58,11 +65,17 @@ export default function App() {
                 <Route path="/chat" element={<Chat />} />
                 <Route path="/chat/:id" element={<Chat />} />
                 <Route path="/assistente" element={<Assistant />} />
+                <Route path="/assistente/identidade" element={<Assistant />} />
                 <Route path="/perfil-marca" element={<BrandEditor />} />
                 <Route path="/carteira" element={<Wallet />} />
                 <Route path="/feiras" element={<Fairs />} />
+                <Route path="/feiras/:id" element={<FairDetail />} />
                 <Route path="/mapa" element={<FairsMap />} />
                 <Route path="/vender" element={<SellerDashboard />} />
+                <Route path="/vender/boas-vindas" element={<ProducerTerms />} />
+                <Route path="/vender/boas-vindas/historia" element={<BrandStory />} />
+                <Route path="/vender/impulsionar" element={<PromoteProduct />} />
+                <Route path="/vender/feiras/nova" element={<PublishFair />} />
                 <Route path="/vender/produtos" element={<SellerProducts />} />
                 <Route path="/vender/produtos/novo" element={<ProductForm />} />
                 <Route path="/vender/produtos/:id" element={<ProductForm />} />
@@ -70,24 +83,9 @@ export default function App() {
                 <Route path="/vender/encomendas" element={<CommissionsList sellerView />} />
                 <Route path="/vender/chat" element={<Chat sellerView />} />
                 <Route path="/vender/chat/:id" element={<Chat sellerView />} />
-                <Route
-                  path="/notificacoes"
-                  element={
-                    <PlaceholderPage
-                      title="Notificações"
-                      description="Avisos sobre encomendas, mensagens e novidades do Tramas aparecerão aqui."
-                    />
-                  }
-                />
-                <Route
-                  path="/configuracoes"
-                  element={
-                    <PlaceholderPage
-                      title="Configurações"
-                      description="Preferências da marca, notificações e acessibilidade serão configuráveis aqui."
-                    />
-                  }
-                />
+                <Route path="/notificacoes" element={<Notifications />} />
+                <Route path="/configuracoes" element={<AccessibilitySettings />} />
+                <Route path="/planos" element={<Plans />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

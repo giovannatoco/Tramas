@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Check, CreditCard, MapPin, Package } from 'lucide-react';
+import { CheckCircle2, Check, CreditCard, MapPin, Package } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
-import { StitchDivider } from '../components/Ornament';
+import { Notice, ScreenHeading } from '../components/MobileBits';
 
 const PAYMENTS = ['Pix', 'Cartão de crédito', 'Boleto'];
 const CARD_BRANDS = [
@@ -63,19 +63,30 @@ export default function Checkout() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <Link
-        to="/sacola"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-marrom/60 transition hover:text-terracota"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Voltar para a sacola
-      </Link>
-      <h1 className="mt-2 font-display text-2xl font-semibold text-marrom">Finalizar compra</h1>
+      <ScreenHeading title="Finalizar compra" back="/sacola" />
+      <section className="warm-card p-3" aria-labelledby="resumo-titulo">
+        <h2 id="resumo-titulo" className="font-display text-lg font-semibold text-marrom">Resumo do pedido</h2>
+        <ul className="mt-2 space-y-2 text-sm">
+          {cart.map((item) => {
+            const product = products.find(p => p.id === item.productId);
+            if (!product) return null;
+            return (
+              <li key={item.productId} className="flex items-center gap-2">
+                <img src={product.image} alt="" className="size-16 shrink-0 rounded-lg object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold">{product.name}</p>
+                  <p className="text-xs">{item.qty} un.</p>
+                </div>
+                <strong className="shrink-0 text-terracota">{formatPrice(product.price * item.qty)}</strong>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <form onSubmit={handleSubmit} className="mt-4">
-        <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
-          {/* Coluna esquerda: Entrega + Pagamento */}
-          <div className="space-y-6">
+        <div className="grid gap-4">
+          <div className="space-y-4">
             <section
               className="warm-card p-4"
               aria-labelledby="entrega-titulo"
@@ -225,33 +236,12 @@ export default function Checkout() {
             </section>
           </div>
 
-          {/* Coluna direita: Resumo do pedido */}
+          <Notice>Compra demonstrativa. Nenhum pagamento real será efetuado.</Notice>
           <div>
             <section
-              className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm"
-              aria-labelledby="resumo-titulo"
+              className="warm-card p-4"
+              aria-label="Total do pedido"
             >
-              <h2 id="resumo-titulo" className="font-display text-lg font-semibold text-marrom">
-                Resumo do pedido
-              </h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                {cart.map((i) => {
-                  const p = products.find((pr) => pr.id === i.productId);
-                  if (!p) return null;
-                  return (
-                    <li key={i.productId} className="flex justify-between gap-3">
-                      <span className="min-w-0 text-marrom/80">
-                        <span className="block truncate">{p.name}</span>
-                        <span className="font-bold">× {i.qty}</span>
-                      </span>
-                      <span className="shrink-0 font-semibold text-marrom">
-                        {formatPrice(p.price * i.qty)}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <StitchDivider />
               <p className="text-sm text-marrom/70">
                 Pagamento:{' '}
                 <span className="font-bold text-marrom">

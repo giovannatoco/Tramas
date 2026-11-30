@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
 import { CalendarDays, MapPin, Store } from 'lucide-react';
-import { ARTISANS, FAIRS, REGIONS } from '../data/mock';
+import { ARTISANS, REGIONS } from '../data/mock';
 import { useApp } from '../store/AppContext';
 import { FairCard } from '../components/FairCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StitchDivider } from '../components/Ornament';
 
 export default function Fairs() {
-  const { reservedFairIds, reserveFair } = useApp();
+  const { fairs: availableFairs, reservedFairIds, reserveFair } = useApp();
   const [region, setRegion] = useState<string>('Todas');
   const [view, setView] = useState<'comprador' | 'produtora'>('comprador');
 
   const fairs = useMemo(
-    () => (region === 'Todas' ? FAIRS : FAIRS.filter((f) => f.region === region)),
-    [region],
+    () => (region === 'Todas' ? availableFairs : availableFairs.filter((f) => f.region === region)),
+    [availableFairs, region],
   );
 
   const sellerFairs = useMemo(
