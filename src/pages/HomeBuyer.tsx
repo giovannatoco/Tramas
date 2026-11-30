@@ -8,13 +8,14 @@ import { ProductCard } from '../components/cards';
 import { FairCard } from '../components/FairCard';
 import { SearchBar } from '../components/SearchBar';
 import { BotanicalSprig } from '../components/Ornament';
+import { imageAsset } from '../data/assets';
 
 const REGION_TILES: { name: Region; image: string; position?: string }[] = [
-  { name: 'Nordeste', image: '/images/renda-bilro-0.jpg', position: '70% center' },
-  { name: 'Sul', image: '/images/macrame-painel-1.jpg' },
-  { name: 'Sudeste', image: '/images/bordado-brasil-1.jpg', position: '32% center' },
-  { name: 'Norte', image: '/images/bordado-arte-2.jpg' },
-  { name: 'Centro-Oeste', image: '/images/tear-tapete-1.jpg' },
+  { name: 'Nordeste', image: imageAsset('renda-bilro-0.jpg'), position: '70% center' },
+  { name: 'Sul', image: imageAsset('macrame-painel-1.jpg') },
+  { name: 'Sudeste', image: imageAsset('bordado-brasil-1.jpg'), position: '32% center' },
+  { name: 'Norte', image: imageAsset('bordado-arte-2.jpg') },
+  { name: 'Centro-Oeste', image: imageAsset('tear-tapete-1.jpg') },
 ];
 
 function HomeHeading({ title, id, to, location }: { title: string; id: string; to: string; location?: string }) {

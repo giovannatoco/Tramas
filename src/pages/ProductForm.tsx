@@ -6,23 +6,24 @@ import { ARTISANS, CATEGORIES, REGIONS, TECHNIQUES } from '../data/mock';
 import type { Region } from '../types';
 import { StitchDivider } from '../components/Ornament';
 import { ScreenHeading } from '../components/MobileBits';
+import { imageAsset } from '../data/assets';
 
 const GALLERY = [
-  '/images/cesta-palha-3.jpg',
-  '/images/couro-bolsa-1.jpg',
-  '/images/couro-carteira-1.jpg',
-  '/images/bordado-arte-2.jpg',
-  '/images/bordado-brasil-1.jpg',
-  '/images/croche-colcha-1.jpg',
-  '/images/croche-colcha-3.jpg',
-  '/images/ceramica-tigelas-1.jpg',
-  '/images/ceramica-tigelas-2.jpg',
-  '/images/ceramica-vaso-1.jpg',
-  '/images/macrame-painel-1.jpg',
-  '/images/moda-vestido-3.jpg',
-  '/images/renda-bilro-0.jpg',
-  '/images/renda-ponto-3.jpg',
-  '/images/tear-tapete-1.jpg',
+  imageAsset('cesta-palha-3.jpg'),
+  imageAsset('couro-bolsa-1.jpg'),
+  imageAsset('couro-carteira-1.jpg'),
+  imageAsset('bordado-arte-2.jpg'),
+  imageAsset('bordado-brasil-1.jpg'),
+  imageAsset('croche-colcha-1.jpg'),
+  imageAsset('croche-colcha-3.jpg'),
+  imageAsset('ceramica-tigelas-1.jpg'),
+  imageAsset('ceramica-tigelas-2.jpg'),
+  imageAsset('ceramica-vaso-1.jpg'),
+  imageAsset('macrame-painel-1.jpg'),
+  imageAsset('moda-vestido-3.jpg'),
+  imageAsset('renda-bilro-0.jpg'),
+  imageAsset('renda-ponto-3.jpg'),
+  imageAsset('tear-tapete-1.jpg'),
 ];
 
 const inputCls =

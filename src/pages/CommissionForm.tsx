@@ -4,10 +4,11 @@ import { ArrowLeft, ImagePlus, Send } from 'lucide-react';
 import { ARTISANS } from '../data/mock';
 import { useApp } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
+import { imageAsset } from '../data/assets';
 
 const GALLERY = [
-  '/images/renda-bilro-1.jpg', '/images/croche-colcha-1.jpg', '/images/ceramica-vaso-1.jpg',
-  '/images/couro-bolsa-1.jpg', '/images/moda-vestido-1.jpg', '/images/macrame-painel-1.jpg',
+  imageAsset('renda-bilro-1.jpg'), imageAsset('croche-colcha-1.jpg'), imageAsset('ceramica-vaso-1.jpg'),
+  imageAsset('couro-bolsa-1.jpg'), imageAsset('moda-vestido-3.jpg'), imageAsset('macrame-painel-1.jpg'),
 ];
 
 export default function CommissionForm() {

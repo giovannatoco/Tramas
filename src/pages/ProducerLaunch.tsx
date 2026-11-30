@@ -6,6 +6,7 @@ import { SELLER_ID, getArtisan, useApp } from '../store/AppContext';
 import { useLocalSetting } from '../store/useLocalSetting';
 import type { Region } from '../types';
 import { ScreenHeading, SprigFooter, mobileField, outlinePill } from '../components/MobileBits';
+import { imageAsset } from '../data/assets';
 
 export function ProducerTerms() {
   const [accepted, setAccepted] = useLocalSetting('tramas-producer-terms', false);
@@ -95,7 +96,7 @@ export function PublishFair() {
         const address = String(data.get('address')).trim();
         if (!name || !address) return;
         const date = String(data.get('date')).split('-').reverse().join('/');
-        const id = addFair({ name, city: USER_LOCATION.city, state: USER_LOCATION.state, region: 'Sudeste', date: `${date} · ${data.get('time')}`, distanceKm: 0, image: '/images/feira-barracas-4.jpg', description: `${data.get('kind')} · ${address}${highlight ? ' · Destaque simulado' : ''}`, demo: true });
+        const id = addFair({ name, city: USER_LOCATION.city, state: USER_LOCATION.state, region: 'Sudeste', date: `${date} · ${data.get('time')}`, distanceKm: 0, image: imageAsset('feira-barracas-4.jpg'), description: `${data.get('kind')} · ${address}${highlight ? ' · Destaque simulado' : ''}`, demo: true });
         navigate(`/feiras/${id}`);
       }}>
         <label className="block text-sm font-bold">Nome da feira<input name="name" required maxLength={90} className={mobileField} placeholder="Ex.: Feira de Artesanato da Praça" /></label>

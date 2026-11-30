@@ -4,20 +4,21 @@ import { ImagePlus, Send, Upload } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { ARTISANS } from '../data/mock';
 import { StitchDivider } from '../components/Ornament';
+import { imageAsset } from '../data/assets';
 
 const GALLERY = [
-  '/images/ateliê-mãos-1.jpg',
-  '/images/bordado-arte-1.jpg',
-  '/images/bordado-brasil-2.jpg',
-  '/images/ceramica-processo-2.jpg',
-  '/images/couro-processo-1.jpg',
-  '/images/croche-colcha-2.jpg',
-  '/images/fios-lã-2.jpg',
-  '/images/loom-tear-3.jpg',
-  '/images/macrame-extra-1.jpg',
-  '/images/mercado-artesanato-1.jpg',
-  '/images/processo-mãos-3.jpg',
-  '/images/renda-bilro-1.jpg',
+  imageAsset('ateliê-mãos-1.jpg'),
+  imageAsset('bordado-arte-1.jpg'),
+  imageAsset('bordado-brasil-2.jpg'),
+  imageAsset('ceramica-processo-2.jpg'),
+  imageAsset('couro-processo-1.jpg'),
+  imageAsset('croche-colcha-2.jpg'),
+  imageAsset('fios-lã-2.jpg'),
+  imageAsset('loom-tear-3.jpg'),
+  imageAsset('macrame-extra-1.jpg'),
+  imageAsset('mercado-artesanato-1.jpg'),
+  imageAsset('processo-mãos-3.jpg'),
+  imageAsset('renda-bilro-1.jpg'),
 ];
 
 export default function CreatePost() {

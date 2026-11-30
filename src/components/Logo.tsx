@@ -1,3 +1,5 @@
+import { publicAsset } from '../data/assets';
+
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg';
   withSlogan?: boolean;
@@ -11,7 +13,7 @@ export default function Logo({ size = 'md', withSlogan = true }: LogoProps) {
   return (
     <span className="inline-flex flex-col items-center">
       <img
-        src="/tramas-logo.png"
+        src={publicAsset('tramas-logo.png')}
         alt="Tramas"
         width={width}
         height={Math.round(width * 327 / 512)}

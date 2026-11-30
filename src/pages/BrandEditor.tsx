@@ -9,12 +9,13 @@ import type { BrandFont, BrandTemplate, BrandTheme } from '../types';
 import { BrandPreview, FONT_LABELS, TEMPLATE_LABELS } from '../components/BrandPreview';
 import { SectionHeader } from '../components/SectionHeader';
 import { StitchDivider } from '../components/Ornament';
+import { imageAsset } from '../data/assets';
 
 const TEMPLATES: BrandTemplate[] = ['artesanal', 'minimalista', 'colorido', 'elegante', 'rustico'];
 const FONTS: BrandFont[] = ['serifada', 'moderna', 'manuscrita'];
 const GALLERY = [
-  '/images/ateliê-mãos-1.jpg', '/images/processo-mãos-3.jpg', '/images/feira-barracas-4.jpg',
-  '/images/mercado-artesanato-1.jpg', '/images/fios-lã-2.jpg', '/images/ceramica-tigelas-1.jpg',
+  imageAsset('ateliê-mãos-1.jpg'), imageAsset('processo-mãos-3.jpg'), imageAsset('feira-barracas-4.jpg'),
+  imageAsset('mercado-artesanato-1.jpg'), imageAsset('fios-lã-2.jpg'), imageAsset('ceramica-tigelas-1.jpg'),
 ];
 
 const PRESET_SWATCHES = ['#a33d18', '#4b2414', '#52672d', '#e99b32', '#ebc9a5', '#1f3a5f', '#6e1f2e', '#3a3a3a', '#fff8ef', '#fdf3ef'];

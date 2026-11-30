@@ -19,6 +19,7 @@ import { OrderStatusBadge } from '../components/OrderBits';
 import { BotanicalSprig, StitchDivider } from '../components/Ornament';
 import { SectionHeader } from '../components/SectionHeader';
 import { outlinePill } from '../components/MobileBits';
+import { imageAsset } from '../data/assets';
 
 interface Shortcut {
   title: string;
@@ -185,7 +186,7 @@ export default function SellerDashboard() {
       <WeeklySales orders={myOrders} />
 
       <section className="warm-card overflow-hidden" aria-labelledby="primeira-peca">
-        <img src="/images/atelie-costura-3.jpg" alt="" className="h-24 w-full object-cover" />
+        <img src={imageAsset('atelie-costura-3.jpg')} alt="" className="h-24 w-full object-cover" />
         <div className="p-3">
           <h2 id="primeira-peca" className="font-display text-xl font-bold leading-tight">Vamos te ajudar a vender sua primeira peça</h2>
           <p className="my-2 text-sm">Conte a história da sua marca e prepare a primeira peça da vitrine.</p>

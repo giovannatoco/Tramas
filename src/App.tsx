@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import { FavoritesProvider } from './components/FavoritesContext';
 import { AppProvider } from './store/AppContext';
 import AppLayout from './components/AppLayout';
@@ -36,7 +36,7 @@ import NotFound from './pages/NotFound';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <AppProvider>
         <FavoritesProvider>
           <PhoneFrame>
@@ -92,6 +92,6 @@ export default function App() {
           </PhoneFrame>
         </FavoritesProvider>
       </AppProvider>
-    </BrowserRouter>
+    </HashRouter>
   );
 }

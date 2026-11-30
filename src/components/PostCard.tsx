@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useHref } from 'react-router-dom';
 import { Bookmark, Check, Heart, MessageCircle, Share2, X } from 'lucide-react';
 import { getArtisan, useApp, type Post } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
@@ -16,11 +16,12 @@ export function PostCard({ post, immersive = false }: { post: Post; immersive?: 
   const following = artisan ? followedIds.includes(artisan.id) : false;
   const displayLikes = post.likes + (liked ? 1 : 0);
   const linked = post.productId ? products.find((product) => product.id === post.productId) : undefined;
+  const artisanHref = useHref(`/artesana/${post.authorId}`);
 
   if (!artisan) return null;
 
   const share = async () => {
-    const url = `${window.location.origin}/artesana/${artisan.id}`;
+    const url = new URL(artisanHref, window.location.href).href;
     try {
       if (navigator.share) {
         await navigator.share({ title: `Tramas — ${artisan.brand}`, text: post.caption.slice(0, 100), url });

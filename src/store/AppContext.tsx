@@ -18,6 +18,7 @@ import type {
   Product,
   User,
 } from '../types';
+import { imageAsset } from '../data/assets';
 
 export interface CartItem {
   productId: string;
@@ -165,7 +166,7 @@ const SEED_ORDERS: Order[] = [
   {
     id: 'TRM-1041',
     buyerName: 'Ana Souza',
-    items: [{ productId: 'p3', name: 'Napperon de crochê em algodão', price: 64.9, image: '/images/renda-ponto-3.jpg', qty: 1, artisanId: 'a2' }],
+    items: [{ productId: 'p3', name: 'Napperon de crochê em algodão', price: 64.9, image: imageAsset('renda-ponto-3.jpg'), qty: 1, artisanId: 'a2' }],
     total: 64.9,
     address: 'Campinas/SP',
     payment: 'Pix',
@@ -177,7 +178,7 @@ const SEED_ORDERS: Order[] = [
     id: 'TRM-1042',
     buyerName: 'Carla Mendes',
     items: [
-      { productId: 'p2', name: 'Colcha de crochê artesanal', price: 420, image: '/images/croche-colcha-3.jpg', qty: 1, artisanId: 'a2' },
+      { productId: 'p2', name: 'Colcha de crochê artesanal', price: 420, image: imageAsset('croche-colcha-3.jpg'), qty: 1, artisanId: 'a2' },
     ],
     total: 420,
     address: 'Rua das Flores, 120 — Jardim América, Campinas/SP',
@@ -190,7 +191,7 @@ const SEED_ORDERS: Order[] = [
     id: 'TRM-1038',
     buyerName: 'João Pedro',
     items: [
-      { productId: 'p3', name: 'Napperon de crochê em algodão', price: 64.9, image: '/images/renda-ponto-3.jpg', qty: 2, artisanId: 'a2' },
+      { productId: 'p3', name: 'Napperon de crochê em algodão', price: 64.9, image: imageAsset('renda-ponto-3.jpg'), qty: 2, artisanId: 'a2' },
     ],
     total: 129.8,
     address: 'Av. Brasil, 800 — Centro, Campinas/SP',
@@ -202,7 +203,7 @@ const SEED_ORDERS: Order[] = [
   {
     id: 'TRM-1034',
     buyerName: 'Marina Alves',
-    items: [{ productId: 'p2', name: 'Colcha de crochê artesanal', price: 420, image: '/images/croche-colcha-3.jpg', qty: 1, artisanId: 'a2' }],
+    items: [{ productId: 'p2', name: 'Colcha de crochê artesanal', price: 420, image: imageAsset('croche-colcha-3.jpg'), qty: 1, artisanId: 'a2' }],
     total: 420,
     address: 'Campinas/SP',
     payment: 'Pix',
@@ -216,7 +217,7 @@ const SEED_POSTS: Post[] = [
   {
     id: 'post-1',
     authorId: 'a1',
-    image: '/images/renda-bilro-1.jpg',
+    image: imageAsset('renda-bilro-1.jpg'),
     caption: 'Preparando os bilros para o dia. A renda de bilro é feita de paciência — cada ponto conta uma história da minha avó. #rendadebilro #artesanato #feitoamao',
     tags: ['rendadebilro', 'artesanato', 'feitoamao'],
     likes: 342,
@@ -227,7 +228,7 @@ const SEED_POSTS: Post[] = [
   {
     id: 'post-2',
     authorId: 'a5',
-    image: '/images/ceramica-processo-2.jpg',
+    image: imageAsset('ceramica-processo-2.jpg'),
     caption: 'Modelando o vaso no torno. O barro vem da serra do Mar e cada peça sai única — nenhuma sai igual à outra. #ceramica #barro #atelie',
     tags: ['ceramica', 'barro', 'atelie'],
     likes: 518,
@@ -238,7 +239,7 @@ const SEED_POSTS: Post[] = [
   {
     id: 'post-3',
     authorId: 'a2',
-    image: '/images/knitting-wool-0.webp',
+    image: imageAsset('knitting-wool-0.webp'),
     caption: 'Mutirão de domingo na Casa da Nega: minha filha fia, eu crochêto e meu marido tinge o fio. Trabalho em família é o melhor remédio. #croche #familia #artesanato',
     tags: ['croche', 'familia', 'artesanato'],
     likes: 276,
@@ -249,7 +250,7 @@ const SEED_POSTS: Post[] = [
   {
     id: 'post-4',
     authorId: 'a7',
-    image: '/images/bordado-brasil-1.jpg',
+    image: imageAsset('bordado-brasil-1.jpg'),
     caption: 'Detalhe do bordado em seda natural. Cada peça da Modas do Vale é desenhada para quem vai usar — me conta o que você sonha? #modafeminina #bordado #encomenda',
     tags: ['modafeminina', 'bordado', 'encomenda'],
     likes: 489,
@@ -260,7 +261,7 @@ const SEED_POSTS: Post[] = [
   {
     id: 'post-5',
     authorId: 'a6',
-    image: '/images/couro-processo-1.jpg',
+    image: imageAsset('couro-processo-1.jpg'),
     caption: 'Corte manual do couro na bancada do ateliê. Três gerações de ofício — meu pai começou aqui em 1978. #couro #artesanato #tradicao',
     tags: ['couro', 'artesanato', 'tradicao'],
     likes: 391,
@@ -271,7 +272,7 @@ const SEED_POSTS: Post[] = [
   {
     id: 'post-6',
     authorId: 'a4',
-    image: '/images/bordado-arte-1.jpg',
+    image: imageAsset('bordado-arte-1.jpg'),
     caption: 'Bordando uma lembrança de família. Quarenta anos de bastidor e cada peça ainda sai com o cheiro de memórias. #bordadolivre #seda #memoria',
     tags: ['bordadolivre', 'seda', 'memoria'],
     likes: 624,

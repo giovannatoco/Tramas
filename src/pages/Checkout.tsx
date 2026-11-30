@@ -4,12 +4,13 @@ import { CheckCircle2, Check, CreditCard, MapPin } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
 import { ScreenHeading } from '../components/MobileBits';
+import { imageAsset } from '../data/assets';
 
 const PAYMENTS = ['Pix', 'Cartão de crédito', 'Boleto'];
 const CARD_BRANDS = [
-  { id: 'visa', name: 'Visa', img: '/images/bandeiras/visa.svg' },
-  { id: 'mastercard', name: 'Mastercard', img: '/images/bandeiras/mastercard.svg' },
-  { id: 'elo', name: 'Elo', img: '/images/bandeiras/elo.svg' },
+  { id: 'visa', name: 'Visa', img: imageAsset('bandeiras/visa.svg') },
+  { id: 'mastercard', name: 'Mastercard', img: imageAsset('bandeiras/mastercard.svg') },
+  { id: 'elo', name: 'Elo', img: imageAsset('bandeiras/elo.svg') },
 ];
 
 export default function Checkout() {
