@@ -12,6 +12,12 @@ import { useLocalSetting } from '../store/useLocalSetting';
 
 const brl = (v: number) => formatPrice(v);
 
+// No dev/preview local o middleware do Vite responde em /api/logo com as
+// credenciais do .env.local. No app publicado, a geração vai para o Worker.
+const LOGO_ENDPOINT = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+  ? '/api/logo'
+  : 'https://tramas-logo.tramas.workers.dev';
+
 function num(v: string): number {
   const n = parseFloat(v.replace(/\./g, '').replace(',', '.'));
   return Number.isFinite(n) ? n : 0;
@@ -866,7 +872,7 @@ function IdentityTool() {
       setLogoSimulated(true);
     };
     try {
-      const response = await fetch('/api/logo', {
+      const response = await fetch(LOGO_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt }),
