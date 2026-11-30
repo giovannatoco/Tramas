@@ -5,7 +5,7 @@ import { CATEGORIES, REGIONS, USER_LOCATION, formatPrice } from '../data/mock';
 import { SELLER_ID, getArtisan, useApp } from '../store/AppContext';
 import { useLocalSetting } from '../store/useLocalSetting';
 import type { Region } from '../types';
-import { Notice, ScreenHeading, SprigFooter, mobileField, outlinePill } from '../components/MobileBits';
+import { ScreenHeading, SprigFooter, mobileField, outlinePill } from '../components/MobileBits';
 
 export function ProducerTerms() {
   const [accepted, setAccepted] = useLocalSetting('tramas-producer-terms', false);
@@ -71,9 +71,9 @@ export function PromoteProduct() {
           <label className="block text-sm font-bold">Peça<select className={mobileField} value={productId} required onChange={e => setProductId(e.target.value)}>{!product && <option value={productId}>Selecione uma peça</option>}{catalog.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
           <label className="warm-card block p-3 text-sm font-bold">Orçamento diário · {formatPrice(daily)}<input type="range" min={5} max={50} value={daily} onChange={e => setDaily(Number(e.target.value))} className="mt-2 block w-full accent-terracota" /></label>
           <fieldset><legend className="mb-1 text-sm font-bold">Duração</legend><div className="grid grid-cols-3 gap-2">{[3, 7, 15].map(n => <button type="button" key={n} aria-pressed={days === n} onClick={() => setDays(n)} className={`rounded-full py-2 text-sm font-bold ${days === n ? 'bg-terracota text-creme' : 'bg-bege'}`}>{n} dias</button>)}</div></fieldset>
-          <Notice>Orçamento simulado para {days} dias. Não há cobrança nem garantia de alcance.</Notice>
           <p className="flex justify-between text-sm font-extrabold">Total estimado <span>{formatPrice(daily * days)}</span></p>
-          <button type="submit" className="cta-tramas"><Rocket size={17} /> Impulsionar (simulação)</button>
+          <button type="submit" className="cta-tramas"><Rocket size={17} /> Simular impulsionamento</button>
+          <p className="text-center text-[11px] text-marrom/75">Sem cobrança nem garantia de alcance.</p>
           {saved?.product === productId && <p role="status" className="text-center text-sm text-oliva">Simulação salva: {saved.days} dias a {formatPrice(saved.daily)} por dia.</p>}
         </form>
       )}

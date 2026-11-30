@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Check, Copy, Flower2, Palette, Percent, Sparkles, Sun, Tag, Wand2, Wheat,
+  Check, CircleAlert, Copy, Flower2, Palette, Percent, Sparkles, Sun, Tag, Wand2, Wheat,
 } from 'lucide-react';
 import { CATEGORIES, formatPrice } from '../data/mock';
 import { SELLER_ID, useApp } from '../store/AppContext';
@@ -15,6 +15,21 @@ const brl = (v: number) => formatPrice(v);
 function num(v: string): number {
   const n = parseFloat(v.replace(/\./g, '').replace(',', '.'));
   return Number.isFinite(n) ? n : 0;
+}
+
+function NeedleMascot({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 140 104" fill="none" aria-hidden="true" className={className}>
+      <path d="M21 53c0-26 25-43 50-43 28 0 52 16 52 44 0 24-23 42-51 42-30 0-51-17-51-43Z" fill="#f7d9bc" />
+      <path d="M40 80c-2-13 7-24 9-38 2-11 8-16 17-15 10 1 14 9 16 20 3 12 10 16 10 29 0 11-10 17-25 17-14 0-25-5-27-13Z" fill="#fff4e5" stroke="#a14021" strokeWidth="2" />
+      <path d="m79 88 25-51c3-5 7-6 9-4 2 1 2 4 0 8L82 91c-1 2-4 0-3-3Z" fill="#8b9885" stroke="#4b2414" strokeWidth="2" />
+      <path d="m106 43 3-6" stroke="#fff4e5" strokeLinecap="round" strokeWidth="2" />
+      <path d="M108 40c17 13 0 27-13 23-12-4-17-8-20 2-3 11-14 14-23 7" stroke="#a14021" strokeLinecap="round" strokeWidth="2" />
+      <path d="M56 57h.1m15 0h.1" stroke="#4b2414" strokeWidth="4" strokeLinecap="round" />
+      <path d="M60 65c2 4 5 4 7 0" stroke="#4b2414" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M26 35v10m-5-5h10m87-19v10m-5-5h10M32 72v8m-4-4h8" stroke="#c27826" strokeLinecap="round" strokeWidth="2" />
+    </svg>
+  );
 }
 
 /* ---------------- Precificação ---------------- */
@@ -43,10 +58,10 @@ function PricingTool() {
     const m = Math.min(Math.max(num(margin), 0), 95);
     const labor = h * rate;
     const cost = mat + labor + pack + add;
-    const suggested = m >= 95 ? cost : cost / (1 - m / 100);
+    const suggested = cost / (1 - m / 100);
     const profit = suggested - cost;
     const realMargin = suggested > 0 ? (profit / suggested) * 100 : 0;
-    return { mat, labor, cost, suggested, profit, realMargin, hasInput: cost > 0 };
+    return { cost, suggested, profit, realMargin, hasInput: cost > 0 };
   }, [materialsCost, hours, hourlyRate, packaging, extra, margin]);
 
   const applyPrice = () => {
@@ -61,17 +76,39 @@ function PricingTool() {
   const label = 'mb-1 block text-xs font-bold uppercase tracking-wide text-marrom/60';
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="warm-card relative overflow-hidden space-y-2 p-3" aria-label="Conversa de precificação">
-        <BotanicalSprig className="absolute -right-5 top-0 w-20 rotate-20 opacity-60" />
-        <p className="relative w-fit max-w-[78%] rounded-xl bg-creme p-2 text-sm font-bold">Quanto você gastou com material?</p>
-        <p className="relative ml-auto w-fit max-w-[85%] rounded-xl bg-areia/75 p-2 text-sm">{materialsCost ? `Gastei ${brl(result.mat)} em materiais.` : 'Informe o custo dos materiais abaixo.'}</p>
-        <p className="w-fit max-w-[85%] rounded-xl bg-creme p-2 text-sm font-bold">E quanto tempo você levou para produzir essa peça?</p>
-        {hours && <p className="ml-auto w-fit max-w-[85%] break-words rounded-xl bg-areia/75 p-2 text-sm">Cerca de {hours} horas.</p>}
-        <p className="text-xs">Demonstração guiada · cálculo local, sem envio de mensagens.</p>
+    <div className="space-y-3">
+      <section className="relative isolate overflow-hidden space-y-2 px-1 pb-2" aria-label="Conversa de precificação">
+        <BotanicalSprig className="absolute -right-10 top-2 -z-10 w-29 rotate-15 opacity-70" />
+        <NeedleMascot className="mx-auto h-25 w-34" />
+        <label htmlFor="pc-mat" className="block w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-bege px-3 py-2 text-sm font-bold">Quanto você gastou com materiais?</label>
+        <div className="ml-auto flex w-fit items-center gap-2 rounded-2xl rounded-tr-sm bg-laranja-claro/55 px-3 py-1.5 text-xs font-bold">
+          R$ <input id="pc-mat" inputMode="decimal" className="w-24 rounded-lg bg-creme/90 p-1.5 text-sm" value={materialsCost} onChange={e => setMaterialsCost(e.target.value)} placeholder="0,00" />
+        </div>
+        <label htmlFor="pc-horas" className="block w-fit max-w-[85%] rounded-2xl rounded-tl-sm bg-bege px-3 py-2 text-sm font-bold">E quanto tempo levou para produzir a peça?</label>
+        <div className="ml-auto flex w-fit items-center gap-2 rounded-2xl rounded-tr-sm bg-laranja-claro/55 px-3 py-1.5 text-xs font-bold">
+          <input id="pc-horas" inputMode="decimal" className="w-16 rounded-lg bg-creme/90 p-1.5 text-sm" value={hours} onChange={e => setHours(e.target.value)} placeholder="0" /> horas
+        </div>
       </section>
-      <section className="warm-card p-4" aria-label="Dados da peça">
-        <h3 className="font-display text-lg font-semibold text-marrom">Adicione os custos</h3>
+      <section className="space-y-2" aria-label="Resultado do cálculo">
+        <dl className="grid grid-cols-3 gap-1.5 text-center" aria-live="polite">
+          {[
+            ['Custo total', brl(result.cost)],
+            ['Preço sugerido', brl(result.suggested)],
+            ['Margem', `${result.realMargin.toFixed(0)}%`],
+          ].map(([label, value]) => (
+            <div key={label} className={`min-w-0 rounded-xl border border-areia p-1.5 ${label === 'Preço sugerido' ? 'bg-terracota text-creme' : 'bg-bege'}`}>
+              <dt className="text-[10px] font-bold">{label}</dt>
+              <dd className="font-display text-base [overflow-wrap:anywhere]">{result.hasInput ? value : '—'}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="flex items-center gap-2 rounded-xl bg-laranja-claro/55 px-2.5 py-2 text-xs font-bold">
+          <CircleAlert size={15} className="shrink-0 text-terracota" aria-hidden="true" />
+          {result.hasInput ? `Abaixo de ${brl(result.cost)}, você vende abaixo do custo.` : 'Vender abaixo do custo gera prejuízo.'}
+        </p>
+      </section>
+      <details className="warm-card p-3">
+        <summary className="cursor-pointer font-bold">Ajustar custos e margem</summary>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="col-span-2">
             <label htmlFor="pc-nome" className={label}>Nome do produto</label>
@@ -82,14 +119,6 @@ function PricingTool() {
             <select id="pc-cat" className={field} value={category} onChange={(e) => setCategory(e.target.value)}>
               {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-          </div>
-          <div>
-            <label htmlFor="pc-mat" className={label}>Custo dos materiais (R$)</label>
-            <input id="pc-mat" inputMode="decimal" className={field} value={materialsCost} onChange={(e) => setMaterialsCost(e.target.value)} placeholder="0,00" />
-          </div>
-          <div>
-            <label htmlFor="pc-horas" className={label}>Horas de trabalho</label>
-            <input id="pc-horas" inputMode="decimal" className={field} value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Ex.: 6" />
           </div>
           <div>
             <label htmlFor="pc-hora" className={label}>Valor da sua hora (R$)</label>
@@ -109,42 +138,10 @@ function PricingTool() {
             <p className="mt-1 text-xs text-marrom/50">Sugestão para começar: 50%. Peças muito artesanais podem usar 60–80%.</p>
           </div>
         </div>
-      </section>
+        <p className="mt-3 text-xs">Somamos materiais, mão de obra, embalagem e outros custos. Dividimos esse total por (1 − margem desejada).{result.hasInput && <> Lucro estimado: <strong>{brl(result.profit)}</strong>.</>}</p>
+      </details>
 
-      <section className="flex flex-col gap-4" aria-label="Resultado do cálculo">
-        <div className="rounded-2xl bg-marrom p-5 text-creme shadow-sm">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-laranja-claro">Preço sugerido</p>
-          <p className="mt-1 font-display text-4xl font-semibold">{result.hasInput ? brl(result.suggested) : '—'}</p>
-          {result.hasInput && (
-            <p className="mt-1 text-sm text-creme/70">Lucro estimado: <strong className="text-laranja-claro">{brl(result.profit)}</strong> · Margem real: {result.realMargin.toFixed(0)}%</p>
-          )}
-        </div>
-
-        <dl className="grid grid-cols-2 gap-3 text-sm">
-          {[
-            ['Materiais', result.mat],
-            ['Mão de obra', result.labor],
-            ['Custo total', result.cost],
-            ['Preço mínimo (sem prejuízo)', result.cost],
-          ].map(([k, v]) => (
-            <div key={k as string} className="rounded-xl border border-areia/70 bg-white/80 p-3">
-              <dt className="text-xs font-bold text-marrom/50">{k}</dt>
-              <dd className="mt-0.5 font-display text-lg font-semibold text-marrom">{brl(v as number)}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <div className="rounded-2xl border border-areia/70 bg-bege/60 p-4 text-sm leading-relaxed text-marrom/80">
-          <p className="font-bold text-marrom">Como calculamos</p>
-          <p className="mt-1">
-            Somamos materiais + (horas × valor da hora) + embalagem + outros custos = <strong>custo total</strong>.
-            Para atingir a margem desejada, dividimos o custo por (1 − margem). O resultado é o <strong>preço sugerido</strong>;
-            abaixo do custo total, você trabalha de graça ou no prejuízo.
-          </p>
-          <p className="mt-1 text-xs text-marrom/50">Calculadora local do Tramas — sem inteligência artificial externa.</p>
-        </div>
-
-        <div className="rounded-2xl border border-areia/70 bg-white/80 p-4">
+      <section className="warm-card p-3" aria-label="Aplicar sugestão">
           <label htmlFor="pc-aplicar" className="mb-1 block text-xs font-bold uppercase tracking-wide text-marrom/60">
             Aplicar preço a um produto seu
           </label>
@@ -167,7 +164,6 @@ function PricingTool() {
             O preço atualiza na vitrine e no marketplace na hora.{' '}
             <Link to="/vender/produtos" className="font-bold text-terracota hover:underline">Gerenciar produtos</Link>
           </p>
-        </div>
       </section>
     </div>
   );
@@ -331,7 +327,7 @@ function IdentityTool({ credits, spend }: { credits: number; spend: () => void }
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Opções de logo">
           {LOGOS.map(({ name, icon: Icon }, index) => <button type="button" key={name} aria-pressed={logo === index} onClick={() => { setLogo(index); setSaved(false); }} className={`grid justify-items-center gap-1 rounded-xl border p-2 text-xs font-bold ${logo === index ? 'border-terracota bg-bege' : 'border-areia bg-creme'}`}><Icon size={29} style={{ color: selectedPalette.colors[0] }} />{name}</button>)}
         </div>
-        <div className="text-center text-sm"><p className="font-bold">Paleta de cores · {selectedPalette.name}</p><div className="my-1 flex justify-center gap-2">{selectedPalette.colors.map(color => <span key={color} title={color} className="size-5 rounded-full border border-marrom/15" style={{ backgroundColor: color }} />)}</div><p><strong>Fonte sugerida:</strong> {suggestedFont === 'moderna' ? 'Alegreya Sans' : 'Alegreya'}</p><p><strong>Slogan sugerido:</strong> {suggestedSlogan}</p></div>
+        <div className="text-center text-sm"><p className="font-bold">Paleta de cores · {selectedPalette.name}</p><div className="my-1 flex justify-center gap-2">{selectedPalette.colors.map(color => <span key={color} title={color} className="size-5 rounded-full border border-marrom/15" style={{ backgroundColor: color }} />)}</div><p><strong>Fonte sugerida:</strong> {suggestedFont === 'moderna' ? 'Quicksand' : 'Fredoka'}</p><p><strong>Slogan sugerido:</strong> {suggestedSlogan}</p></div>
         <button type="button" disabled={credits < 3} onClick={() => { spend(); setGeneration(generation + 1); setLogo((logo + 1) % LOGOS.length); setSaved(false); }} className={`${outlinePill} w-full disabled:opacity-45`}>Gerar de novo · 3 créditos</button>
         <button type="button" className="cta-tramas" onClick={() => {
           const [primary, secondary, background, accent] = selectedPalette.colors;
@@ -343,7 +339,7 @@ function IdentityTool({ credits, spend }: { credits: number; spend: () => void }
       </div>
       <details className="rounded-2xl border border-areia p-3">
         <summary className="cursor-pointer text-sm font-bold">Personalizar sugestões</summary>
-    <div className="space-y-5">
+    <div className="space-y-3">
       <div className="rounded-2xl border border-areia/70 bg-white/80 p-5 shadow-sm">
         <p className="text-sm font-bold text-marrom">Conte um pouco sobre sua marca</p>
         <p className="mt-0.5 text-xs text-marrom/50">Quanto mais detalhes, melhores as sugestões. Campos vazios são completados pelo assistente.</p>
@@ -467,7 +463,7 @@ export default function Assistant() {
   return (
     <div className="space-y-5">
       <ScreenHeading title={identity ? 'Identidade da marca' : 'Assistente de IA'} back="/vender" />
-      <p className="flex items-center justify-between text-xs"><span>Demonstração · sem IA externa.</span><Link to="/planos" className="rounded-full bg-laranja/20 px-2 py-1 font-extrabold text-terracota">✦ {credits} créditos</Link></p>
+      <div className="flex justify-end"><Link to="/planos" className="rounded-full bg-laranja/20 px-2 py-1 text-xs font-bold text-terracota">✦ {credits} créditos</Link></div>
       <nav className="grid grid-cols-2 gap-2" aria-label="Ferramentas do assistente">
         {([
           ['preco', 'Precificação justa', Percent],
@@ -489,6 +485,7 @@ export default function Assistant() {
 
       {identity ? <IdentityTool credits={credits} spend={() => setCredits(n => Math.max(0, n - 3))} /> : <PricingTool />}
 
+      <p className="text-center text-[11px] text-marrom/75">Sugestões locais, sem IA externa.</p>
       <StitchDivider />
       <SectionHeader title="Dica da semana" subtitle="Como a Dona Nega precifica" />
       <p className="mx-auto max-w-2xl text-center text-sm leading-relaxed text-marrom/70">

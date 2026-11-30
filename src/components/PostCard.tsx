@@ -48,7 +48,7 @@ export function PostCard({ post, immersive = false }: { post: Post; immersive?: 
         alt={`Publicação de ${artisan.name}: ${post.caption.slice(0, 80)}…`}
         className="absolute inset-0 h-full w-full object-cover"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#241208] via-[#241208]/40 to-transparent" aria-hidden="true" />
+      <div className={`absolute inset-0 bg-linear-to-t from-[#241208]/95 to-transparent ${immersive ? 'from-5% to-65%' : 'via-[#241208]/40'}`} aria-hidden="true" />
 
       <header className={`relative z-10 flex items-center gap-2 ${immersive ? 'mt-auto px-4 pr-[4.5rem] pb-2' : 'p-4'}`}>
         <Link
@@ -81,8 +81,8 @@ export function PostCard({ post, immersive = false }: { post: Post; immersive?: 
         </div>
         {linked && (
           immersive ? (
-            <Link to={`/produtos/${linked.id}`} className="cta-tramas shadow-md" aria-label={`Ver peça: ${linked.name} — ${formatPrice(linked.price)}`}>
-              Ver peça · {formatPrice(linked.price)}
+            <Link to={`/produtos/${linked.id}`} className="cta-tramas shadow-md" aria-label={`Comprar ${linked.name} — ${formatPrice(linked.price)}`}>
+              Comprar {formatPrice(linked.price)}
             </Link>
           ) : (
             <Link
@@ -102,7 +102,7 @@ export function PostCard({ post, immersive = false }: { post: Post; immersive?: 
         )}
       </div>
 
-      <aside className="absolute bottom-21 right-3 z-10 flex max-h-[calc(100%-5.5rem)] flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none]">
+      <aside className={`absolute bottom-21 right-3 z-10 flex flex-col items-center gap-1 overflow-y-auto [scrollbar-width:none] ${immersive ? 'max-h-[calc(100%-10rem)]' : 'max-h-[calc(100%-5.5rem)]'}`}>
         <button
           type="button"
           onClick={() => {

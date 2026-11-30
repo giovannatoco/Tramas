@@ -24,8 +24,8 @@
   --color-areia: #ebc9a5;
   --color-areia-escura: #d9b98c;
 
-  --font-display: "Alegreya", Georgia, "Times New Roman", serif;
-  --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", var(--font-sans);
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -34,6 +34,7 @@ html {
 
 body {
   font-family: var(--font-sans);
+  font-weight: 500;
   background-color: var(--color-creme);
   color: var(--color-marrom);
   -webkit-font-smoothing: antialiased;

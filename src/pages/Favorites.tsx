@@ -10,6 +10,14 @@ import { ScreenHeading, SprigFooter } from '../components/MobileBits';
 
 const tabs = ['Peças', 'Artesãs', 'Feiras'] as const;
 
+function ArtisanGrid({ artisans }: { artisans: typeof ARTISANS }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2">
+      {artisans.map(artisan => <li key={artisan.id} className="min-w-0 [&>div]:w-full"><ArtisanCard artisan={artisan} /></li>)}
+    </ul>
+  );
+}
+
 export default function Favorites() {
   const { products, fairs } = useApp();
   const { favorites } = useFavorites();
@@ -23,10 +31,19 @@ export default function Favorites() {
     <div className="space-y-3">
       <ScreenHeading title="Favoritos" back="/perfil" action={<Link to="/sacola" aria-label="Sacola"><ShoppingBag size={18} /></Link>} />
       <div className="grid grid-cols-3 gap-2" role="group" aria-label="Tipos de favoritos">{tabs.map(t => <button type="button" key={t} aria-pressed={tab === t} onClick={() => setTab(t)} className={`rounded-full py-2 text-sm font-extrabold ${tab === t ? 'bg-terracota text-creme' : 'bg-bege'}`}>{t}</button>)}</div>
-      {active.length === 0 ? <div className="warm-card p-5 text-center"><Heart className="mx-auto text-terracota" size={28} /><p className="mb-3 mt-2 font-bold">Nada favoritado nesta aba.</p><Link to={browse} className="cta-tramas">Explorar {tab.toLocaleLowerCase('pt-BR')}</Link></div> : (
-        <ul className={tab === 'Peças' ? 'grid grid-cols-2 gap-2' : 'space-y-3'}>
+      {active.length === 0 ? (
+        <>
+          <div className="warm-card p-5 text-center"><Heart className="mx-auto text-terracota" size={28} /><p className="mb-3 mt-2 font-bold">Nada favoritado nesta aba.</p><Link to={browse} className="cta-tramas">Explorar {tab.toLocaleLowerCase('pt-BR')}</Link></div>
+          {tab === 'Artesãs' && ARTISANS.length > 0 && (
+            <section className="space-y-2" aria-labelledby="artesas-sugeridas">
+              <h2 id="artesas-sugeridas" className="font-display text-lg">Artesãs para conhecer</h2>
+              <ArtisanGrid artisans={ARTISANS.slice(0, 2)} />
+            </section>
+          )}
+        </>
+      ) : tab === 'Artesãs' ? <ArtisanGrid artisans={artisans} /> : (
+        <ul className={tab === 'Feiras' ? 'space-y-3' : 'grid grid-cols-2 gap-2'}>
           {tab === 'Peças' && pieces.map(p => <li key={p.id} className="min-w-0"><ProductCard product={p} artisan={ARTISANS.find(a => a.id === p.artisanId)} /></li>)}
-          {tab === 'Artesãs' && artisans.map(a => <li key={a.id}><ArtisanCard artisan={a} /></li>)}
           {tab === 'Feiras' && savedFairs.map(f => <li key={f.id}><FairCard fair={f} /></li>)}
         </ul>
       )}

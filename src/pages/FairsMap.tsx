@@ -146,11 +146,6 @@ export default function FairsMap() {
       <ScreenHeading title="Mapa de feiras" back="/inicio" />
       <input type="search" aria-label="Buscar feiras" placeholder="Feiras perto de você" className={`${mobileField} rounded-full`} value={search} onChange={e => setSearch(e.target.value)} />
 
-      <p className="rounded-xl border border-laranja/40 bg-laranja/10 px-4 py-2.5 text-xs font-bold leading-relaxed text-terracota">
-        Eventos demonstrativos fictícios. Pinos posicionados por latitude/longitude aproximada da cidade —
-        endereços exatos não confirmados.
-      </p>
-
       {fairs.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-areia-escura/40 bg-white/60 p-10 text-center">
           <MapPin size={28} className="mx-auto text-marrom/30" aria-hidden="true" />
@@ -187,6 +182,7 @@ export default function FairsMap() {
               </div>
             )}
           </div>
+          <p className="-mt-2 text-center text-[11px] text-marrom/75">Feiras ilustrativas · pinos aproximados.</p>
 
           {/* Lista + detalhes */}
           <div className="space-y-3">

@@ -76,17 +76,18 @@ function TrackingBody({ id }: { id: string }) {
         {['Confirmado', 'Em produção', 'Pronto', 'Enviado', 'Recebido'].map((label, i) => <li key={label}><span className={`mx-auto mb-1 block size-3 rounded-full border ${i <= progress ? 'border-terracota bg-terracota' : 'border-areia-escura bg-creme'}`} />{label}</li>)}
       </ol>
       <p className="text-center text-xs font-bold">{order ? ORDER_STATUS_LABELS[order.status] : commission && COMMISSION_STATUS_LABELS[commission.status]}</p>
-      <Notice>Pagamento protegido após o recebimento · demonstração, sem movimentação real.</Notice>
+      <Notice><span>Pagamento protegido até o recebimento <small className="text-[10px]">· simulação</small></span></Notice>
       <section className="warm-card space-y-3 p-3" aria-labelledby="conversa-encomenda">
         <h2 id="conversa-encomenda" className="font-display text-lg font-bold">Chat com pagamento protegido</h2>
         <div className="max-h-44 space-y-2 overflow-auto" role="log">
-          <p className="w-fit max-w-[85%] rounded-xl bg-creme p-2 text-sm"><strong>{artisan?.brand ?? 'Ateliê'}</strong><br />Use esta conversa para registrar dúvidas sobre sua peça. Este chat é demonstrativo.</p>
+          <p className="w-fit max-w-[85%] rounded-xl bg-creme p-2 text-sm"><strong>{artisan?.brand ?? 'Ateliê'}</strong><br />Oi! Podemos tirar suas dúvidas sobre a peça por aqui.</p>
           {texts.map((message, i) => <p key={i} className="ml-auto w-fit max-w-[85%] break-words rounded-xl bg-areia/70 p-2 text-sm">{message}</p>)}
         </div>
         <form className="flex gap-2" onSubmit={e => { e.preventDefault(); if (text.trim()) { setTexts(prev => [...prev, text.trim()]); setText(''); } }}>
           <input aria-label="Digite uma mensagem" placeholder="Digite uma mensagem…" value={text} maxLength={500} onChange={e => setText(e.target.value)} className={mobileField} />
           <button type="submit" disabled={!text.trim()} aria-label="Enviar mensagem" className="grid size-10 shrink-0 place-items-center rounded-full bg-terracota text-creme disabled:opacity-45"><Send size={16} /></button>
         </form>
+        <p className="text-center text-[11px] text-marrom/75">Chat local, sem envio ao ateliê.</p>
       </section>
       <button type="button" disabled={!canConfirm} className="cta-tramas disabled:opacity-45" onClick={() => order ? advanceOrderStatus(id) : advanceCommission(id)}>Confirmar recebimento</button>
       <div className="grid grid-cols-2 gap-2">
@@ -130,8 +131,8 @@ function FeedbackBody({ id, review }: { id: string; review: boolean }) {
           )}
           <label className="block text-sm font-bold">{review ? 'Conte mais (opcional)' : 'Conte mais detalhes'}<textarea value={details} onChange={e => setDetails(e.target.value)} maxLength={500} rows={3} className={mobileField} /></label>
           <label className="block rounded-xl border border-dashed border-areia-escura p-3 text-center text-sm font-bold"><Camera size={18} className="mx-auto" />{photo || 'Adicionar foto (opcional)'}<input type="file" accept="image/*" className="mt-2 block w-full text-xs" onChange={e => setPhoto(e.target.files?.[0]?.name ?? '')} /></label>
-          {!review && <Notice>Proteção do pagamento durante a análise · simulação.</Notice>}
           <button type="submit" disabled={!selection} className="cta-tramas disabled:opacity-45">{review ? 'Enviar avaliação' : 'Enviar reclamação'}</button>
+          {!review && <p className="text-center text-[11px] text-marrom/75">Proteção de pagamento simulada durante a análise.</p>}
         </form>
       )}
       {review && <Heart size={16} className="mx-auto text-terracota" aria-hidden="true" />}

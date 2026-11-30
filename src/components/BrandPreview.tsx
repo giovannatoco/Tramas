@@ -19,9 +19,9 @@ export const TEMPLATE_LABELS: Record<BrandTheme['template'], string> = {
 };
 
 export const FONT_LABELS: Record<BrandTheme['font'], string> = {
-  serifada: 'Serifada clássica',
-  moderna: 'Moderna sem serifa',
-  manuscrita: 'Manuscrita expressiva',
+  serifada: 'Fredoka arredondada',
+  moderna: 'Quicksand moderna',
+  manuscrita: 'Fredoka itálica',
 };
 
 interface Props {

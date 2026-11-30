@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Banknote, Package, TrendingUp, Wallet as WalletIcon } from 'lucide-react';
+import { ChevronRight, Clock, Crown, Wallet as WalletIcon } from 'lucide-react';
 import { formatPrice } from '../data/mock';
 import { COMMISSION_STATUS_LABELS, SELLER_ID, useApp, ORDER_STATUS_LABELS } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
-import { BotanicalSprig, StitchDivider } from '../components/Ornament';
+import { StitchDivider } from '../components/Ornament';
 import { Link } from 'react-router-dom';
 import { ScreenHeading } from '../components/MobileBits';
 
@@ -29,6 +29,7 @@ export default function Wallet() {
 
     const revenue = paid.reduce((s, o) => s + o.total, 0);
     const pendingAmount = pending.reduce((s, o) => s + o.total, 0);
+    const settled = paid.filter(o => o.status === 'entregue').reduce((s, o) => s + o.total, 0);
     const estCost = revenue * COST_RATIO;
     const profit = revenue - estCost;
     const count = paid.reduce((s, o) => s + o.items.reduce((a, i) => a + i.qty, 0), 0);
@@ -81,25 +82,29 @@ export default function Wallet() {
         })),
     ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
 
-    return { revenue, pendingAmount, pendingCommissions, estCost, profit, ticket, count, months, maxMonth, topProducts, movements, orderCount: paid.length };
+    const recentOrders = [...inPeriod].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+    return { revenue, settled, pendingAmount, pendingCommissions, profit, ticket, count, months, maxMonth, topProducts, movements, recentOrders, orderCount: paid.length };
   }, [sellerOrders, commissions, period]);
 
-  const cards = [
-    { icon: WalletIcon, label: 'Faturamento do período', value: brl(stats.revenue), sub: `${stats.orderCount} pedidos pagos` },
-    { icon: Banknote, label: 'Saldo disponível (estimado)', value: brl(stats.revenue - stats.estCost), sub: 'após custos estimados' },
-    { icon: TrendingUp, label: 'A receber', value: brl(stats.pendingAmount + stats.pendingCommissions), sub: 'pedidos aguardando + propostas' },
-    { icon: Package, label: 'Ticket médio', value: brl(stats.ticket), sub: `${stats.count} peças vendidas` },
-  ];
-
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <ScreenHeading title="Minha carteira" back="/vender" />
-      <header className="warm-card relative isolate flex flex-wrap items-start justify-between gap-3 overflow-hidden p-4">
-        <BotanicalSprig className="absolute -right-7 -top-6 -z-10 w-24 rotate-30 opacity-55" />
-        <div>
-          <p className="mt-1 pr-12 text-sm text-marrom/70">Painel financeiro da {ARTISAN_BRAND} — demonstrativo, sem movimentação bancária real.</p>
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="flex min-w-0 flex-col items-center rounded-2xl bg-terracota px-2 py-4 text-center text-creme shadow-sm">
+          <WalletIcon size={24} aria-hidden="true" />
+          <p className="mt-2 text-xs font-bold">Saldo disponível</p>
+          <p className="font-display text-xl [overflow-wrap:anywhere]">{brl(stats.settled * (1 - COST_RATIO))}</p>
+          <p className="text-[10px]">Após custos estimados</p>
         </div>
-        <div className="flex gap-2" role="group" aria-label="Filtrar por período">
+        <div className="flex min-w-0 flex-col items-center rounded-2xl bg-laranja-claro/75 px-2 py-4 text-center shadow-sm">
+          <Clock size={24} aria-hidden="true" />
+          <p className="mt-2 text-xs font-bold">A liberar</p>
+          <p className="font-display text-xl [overflow-wrap:anywhere]">{brl((stats.revenue - stats.settled) * (1 - COST_RATIO))}</p>
+          <p className="text-[10px]">Após entrega e custos</p>
+        </div>
+      </div>
+      <p className="text-center text-[11px] text-marrom/75">Valores estimados; sem movimentação bancária.</p>
+      <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por período">
           {([['30', '30 dias'], ['90', '90 dias'], ['tudo', 'Tudo']] as const).map(([k, lbl]) => (
             <button
               key={k}
@@ -110,25 +115,37 @@ export default function Wallet() {
               {lbl}
             </button>
           ))}
+      </div>
+      <section aria-labelledby="vendas-recentes">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 id="vendas-recentes" className="font-display text-xl">Minhas vendas</h2>
+          <Link to="/vender/pedidos" className="shrink-0 text-xs font-bold text-terracota">Ver todas</Link>
         </div>
-      </header>
-
-      <p className="rounded-xl bg-laranja/15 px-4 py-2.5 text-xs font-bold text-terracota">
-        Carteira demonstrativa: valores calculados a partir dos pedidos e encomendas do Tramas.
-        Não há saques, transferências ou integração bancária nesta etapa.
-      </p>
-
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map(({ icon: Icon, label, value, sub }, index) => (
-          <li key={label} className={`flex min-w-0 flex-col items-center rounded-2xl border border-areia/70 p-3 text-center shadow-sm ${index === 0 ? 'bg-terracota text-creme' : 'bg-bege text-marrom'}`}>
-            <Icon size={20} aria-hidden="true" />
-            <p className="mt-2 text-xs font-bold">{label}</p>
-            <p className="font-display text-lg font-semibold [overflow-wrap:anywhere]">{value}</p>
-            <p className="text-[11px] opacity-90">{sub}</p>
-          </li>
+        <ul className="warm-card divide-y divide-areia/60 px-3">
+          {stats.recentOrders.map(order => (
+            <li key={order.id} className="flex items-center gap-2 py-2.5">
+              {order.items[0] && <img src={order.items[0].image} alt="" className="size-11 rounded-lg object-cover" />}
+              <div className="min-w-0 flex-1 text-xs"><p className="truncate font-bold">{order.items[0]?.name ?? order.id}</p>{brl(order.total)}</div>
+              <span className={`max-w-24 rounded-full px-2 py-1 text-center text-[10px] font-bold ${order.status === 'entregue' ? 'bg-oliva/15 text-oliva' : 'bg-laranja/20 text-marrom'}`}>{order.status === 'entregue' ? 'Liberado' : ORDER_STATUS_LABELS[order.status]}</span>
+            </li>
+          ))}
+          {stats.recentOrders.length === 0 && <li className="py-3 text-sm">Nenhuma venda no período.</li>}
+        </ul>
+      </section>
+      <Link to="/planos" className="flex items-center gap-3 rounded-2xl bg-laranja-claro/60 p-3 text-marrom hover:bg-laranja-claro">
+        <Crown size={25} className="shrink-0 text-terracota" aria-hidden="true" />
+        <span className="flex-1"><strong className="block font-display text-lg">Seja Premium</strong><span className="block text-xs">Conheça os benefícios para sua vitrine.</span></span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+      <dl className="warm-card grid grid-cols-3 gap-2 p-3 text-center text-xs">
+        {[
+          ['Faturamento', stats.revenue, `${stats.orderCount} pedidos pagos`],
+          ['A receber', stats.pendingAmount + stats.pendingCommissions, 'Pedidos e propostas'],
+          ['Ticket médio', stats.ticket, `${stats.count} peças vendidas`],
+        ].map(([label, value, detail]) => (
+          <div key={label} className="min-w-0"><dt className="font-bold">{label}</dt><dd className="font-display text-base text-terracota [overflow-wrap:anywhere]">{brl(Number(value))}</dd><dd className="text-[10px]">{detail}</dd></div>
         ))}
-      </ul>
-      <Link to="/planos" className="cta-tramas">Conheça o plano Premium</Link>
+      </dl>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Faturamento por mês */}
@@ -209,5 +226,3 @@ export default function Wallet() {
     </div>
   );
 }
-
-const ARTISAN_BRAND = 'Casa da Nega';

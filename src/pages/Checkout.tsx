@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle2, Check, CreditCard, MapPin, Package } from 'lucide-react';
+import { CheckCircle2, Check, CreditCard, MapPin } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
-import { Notice, ScreenHeading } from '../components/MobileBits';
+import { ScreenHeading } from '../components/MobileBits';
 
 const PAYMENTS = ['Pix', 'Cartão de crédito', 'Boleto'];
 const CARD_BRANDS = [
@@ -224,19 +224,11 @@ export default function Checkout() {
                       );
                     })}
                   </div>
-                  <p className="mt-2 text-[11px] text-marrom/45">
-                    Simulação: nenhuma cobrança ou dado de cartão é processado.
-                  </p>
                 </div>
               )}
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-marrom/50">
-                <Package size={13} aria-hidden="true" />
-                Demonstração: nenhum pagamento real será cobrado nesta etapa.
-              </p>
             </section>
           </div>
 
-          <Notice>Compra demonstrativa. Nenhum pagamento real será efetuado.</Notice>
           <div>
             <section
               className="warm-card p-4"
@@ -246,8 +238,8 @@ export default function Checkout() {
                 Pagamento:{' '}
                 <span className="font-bold text-marrom">
                   {payment === 'Cartão de crédito'
-                    ? `Cartão de crédito · ${CARD_BRANDS.find((b) => b.id === cardBrand)?.name} (simulação)`
-                    : `${payment} (simulação)`}
+                    ? `Cartão de crédito · ${CARD_BRANDS.find((b) => b.id === cardBrand)?.name}`
+                    : payment}
                 </span>
               </p>
               <div className="mt-3 flex items-baseline justify-between">
@@ -262,8 +254,8 @@ export default function Checkout() {
               >
                 Confirmar pedido · {formatPrice(cartTotal)}
               </button>
-              <p className="mt-2 text-center text-[11px] text-marrom/45">
-                Pagamento e entrega simulados — nenhum dado real é cobrado.
+              <p className="mt-2 text-center text-[11px] text-marrom/75">
+                Compra de demonstração, sem cobrança.
               </p>
             </section>
           </div>

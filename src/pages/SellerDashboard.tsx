@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Rocket,
   CalendarDays,
+  ChartColumnIncreasing,
   MessageSquareText,
   Package,
   PackagePlus,
@@ -12,7 +13,7 @@ import {
   Store,
   Wallet,
 } from 'lucide-react';
-import { useApp, SELLER_ID } from '../store/AppContext';
+import { useApp, SELLER_ID, type Order } from '../store/AppContext';
 import { ARTISANS, formatPrice } from '../data/mock';
 import { OrderStatusBadge } from '../components/OrderBits';
 import { BotanicalSprig, StitchDivider } from '../components/Ornament';
@@ -89,6 +90,42 @@ const SHORTCUTS: Shortcut[] = [
   },
 ];
 
+const WEEK = 7 * 24 * 60 * 60 * 1000;
+const WEEK_DATE = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+
+function WeeklySales({ orders }: { orders: Order[] }) {
+  const sales = orders
+    .filter(order => order.status !== 'aguardando' && order.status !== 'recusado')
+    .map(order => ({ date: Date.parse(order.createdAt), total: order.total }))
+    .filter(sale => Number.isFinite(sale.date));
+  const latest = sales.reduce((date, sale) => Math.max(date, sale.date), -Infinity);
+  const weeks = sales.length === 0 ? [] : Array.from({ length: 4 }, (_, index) => {
+    const end = latest - (3 - index) * WEEK;
+    const start = end - WEEK;
+    return { end, total: sales.filter(sale => sale.date > start && sale.date <= end).reduce((total, sale) => total + sale.total, 0) };
+  });
+  const max = Math.max(1, ...weeks.map(week => week.total));
+
+  return (
+    <section className="warm-card p-3" aria-labelledby="vendas-semana">
+      <h2 id="vendas-semana" className="flex items-center gap-2 font-display text-lg"><ChartColumnIncreasing size={18} className="text-terracota" aria-hidden="true" /> Vendas por semana</h2>
+      {weeks.length === 0 ? <p className="py-4 text-center text-sm">Ainda não há vendas confirmadas.</p> : (
+        <ol className="mt-3 grid grid-cols-4 gap-2" aria-label="Totais nas quatro semanas até a última venda">
+          {weeks.map(({ end, total }) => (
+            <li key={end} className="min-w-0 text-center text-[10px] font-bold">
+              <div className="flex h-25 flex-col items-center justify-end gap-1 border-b border-areia">
+                {formatPrice(total)}
+                <span aria-hidden="true" className="w-7 shrink-0 rounded-t-md bg-linear-to-t from-terracota-escuro to-terracota" style={{ height: total > 0 ? `${(total / max) * 72}%` : 0 }} />
+              </div>
+              <p className="pt-1">Até {WEEK_DATE.format(end)}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
 export default function SellerDashboard() {
   const { products, orders } = useApp();
   const artisan = ARTISANS.find((a) => a.id === SELLER_ID) ?? ARTISANS[1];
@@ -103,7 +140,7 @@ export default function SellerDashboard() {
   const stats = [
     { label: 'Peças na vitrine', value: String(myProducts.filter((p) => p.active !== false).length) },
     { label: 'Pedidos ativos', value: String(activeOrders.length) },
-    { label: 'Seguidores', value: String(artisan.reviews) },
+    { label: 'Avaliações', value: String(artisan.reviews) },
   ];
 
   return (
@@ -132,15 +169,6 @@ export default function SellerDashboard() {
         <Link to="/vender/feiras/nova" className={outlinePill}><CalendarDays size={14} /> Divulgar feira</Link>
       </div>
 
-      <section className="warm-card overflow-hidden" aria-labelledby="primeira-peca">
-        <img src="/images/atelie-costura-3.jpg" alt="" className="h-24 w-full object-cover" />
-        <div className="p-3">
-          <h2 id="primeira-peca" className="font-display text-xl font-bold leading-tight">Vamos te ajudar a vender sua primeira peça</h2>
-          <p className="my-2 text-sm">Conta a história da sua marca e prepare a primeira peça da vitrine.</p>
-          <div className="grid grid-cols-2 gap-2"><Link to="/vender/boas-vindas" className="cta-tramas">Começar</Link><Link to="/assistente" className={outlinePill}>Pedir ajuda</Link></div>
-        </div>
-      </section>
-
       {/* Resumo */}
       <section aria-label="Resumo da loja" className="grid grid-cols-3 gap-2">
         {stats.map((s) => (
@@ -152,6 +180,17 @@ export default function SellerDashboard() {
             <p className="mt-1 text-xs font-bold text-marrom/60">{s.label}</p>
           </div>
         ))}
+      </section>
+
+      <WeeklySales orders={myOrders} />
+
+      <section className="warm-card overflow-hidden" aria-labelledby="primeira-peca">
+        <img src="/images/atelie-costura-3.jpg" alt="" className="h-24 w-full object-cover" />
+        <div className="p-3">
+          <h2 id="primeira-peca" className="font-display text-xl font-bold leading-tight">Vamos te ajudar a vender sua primeira peça</h2>
+          <p className="my-2 text-sm">Conte a história da sua marca e prepare a primeira peça da vitrine.</p>
+          <div className="grid grid-cols-2 gap-2"><Link to="/vender/boas-vindas" className="cta-tramas">Começar</Link><Link to="/assistente" className={outlinePill}>Pedir ajuda</Link></div>
+        </div>
       </section>
 
       <StitchDivider />

@@ -199,6 +199,17 @@ const SEED_ORDERS: Order[] = [
     createdAt: '2026-11-18',
     artisanId: 'a2',
   },
+  {
+    id: 'TRM-1034',
+    buyerName: 'Marina Alves',
+    items: [{ productId: 'p2', name: 'Colcha de crochê artesanal', price: 420, image: '/images/croche-colcha-3.jpg', qty: 1, artisanId: 'a2' }],
+    total: 420,
+    address: 'Campinas/SP',
+    payment: 'Pix',
+    status: 'entregue',
+    createdAt: '2026-11-08',
+    artisanId: 'a2',
+  },
 ];
 
 const SEED_POSTS: Post[] = [
