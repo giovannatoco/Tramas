@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Bell, Package } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Bell, MessageCircle, Package } from 'lucide-react';
 import { useApp, SELLER_ID, ORDER_STATUS_LABELS, type OrderStatus } from '../store/AppContext';
 import { formatPrice } from '../data/mock';
 import { OrderProgress, OrderStatusBadge } from '../components/OrderBits';
-import { ScreenHeading, SprigFooter, outlinePill } from '../components/MobileBits';
+import { ScreenHeading, SprigFooter, mobileField, outlinePill } from '../components/MobileBits';
 
 const TABS: { label: string; statuses: OrderStatus[] }[] = [
   { label: 'Novos', statuses: ['aguardando'] },
@@ -16,15 +16,19 @@ const TABS: { label: string; statuses: OrderStatus[] }[] = [
 const NEXT: Partial<Record<OrderStatus, OrderStatus>> = { confirmado: 'em_producao', em_producao: 'enviado', enviado: 'entregue' };
 
 export default function SellerOrders() {
-  const { orders, advanceOrderStatus, declineOrder } = useApp();
-  const [tab, setTab] = useState(0);
+  const { orders, advanceOrderStatus, declineOrder, ensureOrderConversation, saveTrackingCode } = useApp();
+  const navigate = useNavigate();
+  const [query, setQuery] = useSearchParams();
+  const focus = orders.find(order => order.artisanId === SELLER_ID && order.id === query.get('pedido'));
+  const selectedTab = Number(query.get('aba') ?? 0);
+  const tab = focus ? TABS.findIndex(item => item.statuses.includes(focus.status)) : TABS[selectedTab] ? selectedTab : 0;
   const [alert, setAlert] = useState('');
-  const filtered = orders.filter(o => o.artisanId === SELLER_ID && TABS[tab].statuses.includes(o.status));
+  const filtered = orders.filter(o => o.artisanId === SELLER_ID && TABS[tab].statuses.includes(o.status)).sort((a, b) => Number(b.id === focus?.id) - Number(a.id === focus?.id));
   return (
     <div className="space-y-3">
       <ScreenHeading title="Meus pedidos" back="/vender" action={<Link to="/notificacoes" aria-label="Notificações"><Bell size={18} /></Link>} />
       <div className="grid grid-cols-4 gap-1" role="group" aria-label="Filtrar pedidos">
-        {TABS.map(({ label }, i) => <button type="button" key={label} aria-pressed={tab === i} onClick={() => { setTab(i); setAlert(''); }} className={`rounded-full px-1 py-2 text-[11px] font-extrabold ${tab === i ? 'bg-terracota text-creme' : 'bg-bege'}`}>{label}</button>)}
+        {TABS.map(({ label }, i) => <button type="button" key={label} aria-pressed={tab === i} onClick={() => { setQuery({ aba: String(i) }); setAlert(''); }} className={`rounded-full px-1 py-2 text-[11px] font-extrabold ${tab === i ? 'bg-terracota text-creme' : 'bg-bege'}`}>{label}</button>)}
       </div>
       {alert && <p role="status" className="rounded-xl bg-oliva/15 p-2 text-center text-sm text-oliva">{alert}</p>}
       {filtered.length === 0 ? <div className="warm-card p-6 text-center"><Package className="mx-auto mb-2 text-terracota" /><p className="font-bold">Nenhum pedido nesta etapa.</p></div> : (
@@ -38,6 +42,16 @@ export default function SellerOrders() {
                 <p className="flex justify-between gap-2 text-xs"><span>{order.id} · {order.createdAt}</span><strong className="text-sm text-terracota">{formatPrice(order.total)}</strong></p>
                 <OrderProgress status={order.status} />
                 <p className="text-xs">Entrega: {order.address}</p>
+                {['confirmado', 'em_producao', 'enviado'].includes(order.status) ? <form className="space-y-1" onSubmit={event => {
+                  event.preventDefault();
+                  const code = String(new FormData(event.currentTarget).get('tracking') ?? '').trim();
+                  if (code && !/^[a-z0-9][a-z0-9 -]{2,39}$/i.test(code)) { setAlert('Use de 3 a 40 letras, números, espaços ou hífens no código.'); return; }
+                  saveTrackingCode(order.id, code); setAlert(code ? 'Código de rastreamento salvo neste navegador.' : 'Código de rastreamento removido.');
+                }}>
+                  <label className="block text-xs font-bold" htmlFor={`tracking-${order.id}`}>Código de rastreamento</label>
+                  <div className="flex gap-2"><input id={`tracking-${order.id}`} name="tracking" maxLength={40} defaultValue={order.trackingCode} placeholder="Ex.: AB123456789BR" className={mobileField} /><button type="submit" className={outlinePill}>Salvar</button></div>
+                </form> : order.trackingCode && <p className="text-xs">Rastreamento: {order.trackingCode}</p>}
+                <button type="button" className={`${outlinePill} w-full`} onClick={() => navigate(`/vender/chat/${ensureOrderConversation(order)}`)}><MessageCircle size={15} /> Conversar com comprador</button>
                 {order.status === 'aguardando' ? <div className="grid grid-cols-2 gap-2"><button type="button" className="cta-tramas bg-oliva" onClick={() => { advanceOrderStatus(order.id); setAlert('Pedido aceito. Veja a aba Em produção.'); }}>Aceitar</button><button type="button" className={outlinePill} onClick={() => { declineOrder(order.id); setAlert('Pedido recusado. Veja a aba Concluídos.'); }}>Recusar</button></div> : next && <button type="button" className="cta-tramas" onClick={() => advanceOrderStatus(order.id)}>Marcar como {ORDER_STATUS_LABELS[next].toLowerCase()}</button>}
               </li>
             );

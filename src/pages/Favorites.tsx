@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { useApp } from '../store/AppContext';
-import { ARTISANS } from '../data/mock';
+import { ARTISANS, formatPrice } from '../data/mock';
+import type { Product } from '../types';
 import { useFavorites } from '../components/FavoritesContext';
 import { ArtisanCard, ProductCard } from '../components/cards';
 import { FairCard } from '../components/FairCard';
@@ -10,10 +11,15 @@ import { ScreenHeading, SprigFooter } from '../components/MobileBits';
 
 const tabs = ['Peças', 'Artesãs', 'Feiras'] as const;
 
-function ArtisanGrid({ artisans }: { artisans: typeof ARTISANS }) {
+function ArtisanGrid({ artisans, products }: { artisans: typeof ARTISANS; products?: Product[] }) {
   return (
     <ul className="grid grid-cols-2 gap-2">
-      {artisans.map(artisan => <li key={artisan.id} className="min-w-0 [&>div]:w-full"><ArtisanCard artisan={artisan} /></li>)}
+      {artisans.map(artisan => {
+        const available = products?.filter(product => product.artisanId === artisan.id && product.active !== false) ?? [];
+        return <li key={artisan.id} className="min-w-0 [&>div]:w-full"><ArtisanCard artisan={products ? { ...artisan, avatar: artisan.avatar ?? artisan.cover } : artisan} />
+          {products && <p className="p-1 text-center text-xs">{available.length ? `Peças a partir de ${formatPrice(Math.min(...available.map(product => product.price)))}` : 'Sem peças cadastradas'}</p>}
+        </li>;
+      })}
     </ul>
   );
 }
@@ -41,10 +47,10 @@ export default function Favorites() {
             </section>
           )}
         </>
-      ) : tab === 'Artesãs' ? <ArtisanGrid artisans={artisans} /> : (
+      ) : tab === 'Artesãs' ? <ArtisanGrid artisans={artisans} products={products} /> : (
         <ul className={tab === 'Feiras' ? 'space-y-3' : 'grid grid-cols-2 gap-2'}>
           {tab === 'Peças' && pieces.map(p => <li key={p.id} className="min-w-0"><ProductCard product={p} artisan={ARTISANS.find(a => a.id === p.artisanId)} /></li>)}
-          {tab === 'Feiras' && savedFairs.map(f => <li key={f.id}><FairCard fair={f} /></li>)}
+          {tab === 'Feiras' && savedFairs.map(f => <li key={f.id}><FairCard fair={f} /><p className="px-2 pt-1 text-xs">Ingresso: preço não informado</p></li>)}
         </ul>
       )}
       <SprigFooter />

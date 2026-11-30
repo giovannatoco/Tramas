@@ -63,6 +63,7 @@ export function PostCard({ post, immersive = false, social = false }: { post: Po
       </header>
       <div className="relative bg-bege">
         <MediaPreview item={media[mediaIndex]} className="aspect-[4/3] w-full object-cover" />
+        {media[mediaIndex].kind === 'image' && <p className="media-description p-2 text-xs">{media[mediaIndex].label}</p>}
         {media.length > 1 && <>
           <p className="absolute right-2 top-2 rounded-full bg-marrom/80 px-2 py-1 text-xs text-creme">{mediaIndex + 1}/{media.length}</p>
           {mediaIndex > 0 && <button type="button" aria-label="Mídia anterior" onClick={() => setMediaIndex(mediaIndex - 1)} className="absolute left-2 top-1/2 rounded-full bg-creme p-1"><ChevronLeft size={19} /></button>}
@@ -124,7 +125,7 @@ export function PostCard({ post, immersive = false, social = false }: { post: Po
 
       <div className={`relative z-10 space-y-2 px-4 pb-3 ${immersive ? '' : 'mt-auto'}`}>
         <div className="max-h-[20dvh] overflow-y-auto pr-14">
-          <p className="text-[13px] leading-snug text-creme [overflow-wrap:anywhere]">{post.caption}</p>
+          <p className="text-creme-on-media text-[13px] leading-snug text-creme [overflow-wrap:anywhere]">{post.caption}</p>
           <p className="mt-1 text-[10px] font-semibold text-laranja-claro">{post.createdAt}</p>
         </div>
         {linked && (

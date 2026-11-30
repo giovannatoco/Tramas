@@ -22,6 +22,10 @@ export interface Product {
   active?: boolean;
   materials?: string;
   story?: string;
+  media?: MediaItem[];
+  leadTime?: string;
+  stock?: number;
+  customOrder?: boolean;
 }
 
 export interface Artisan {

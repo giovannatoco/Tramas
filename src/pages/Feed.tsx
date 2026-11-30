@@ -10,7 +10,7 @@ import { ScreenHeading } from '../components/MobileBits';
 
 const PROCESS_POST: Post = {
   id: 'post-processo-ceramica', authorId: 'a5', image: imageAsset('ceramica-processo-2.jpg'),
-  media: [{ src: publicAsset('processo-ceramica.mp4'), kind: 'video', label: 'Montagem sem áudio: torno, secagem e acabamento da cerâmica' }],
+  media: [{ src: publicAsset('processo-ceramica.mp4'), kind: 'video', label: 'Montagem sem áudio: torno, secagem e acabamento da cerâmica', captions: publicAsset('processo-ceramica.vtt') }],
   caption: 'Do torno ao acabamento: três etapas da cerâmica artesanal em uma montagem de fotos do ateliê.',
   tags: ['ceramica', 'processoartesanal'], likes: 36, comments: 0, createdAt: '2026-11-23', kind: 'processo',
 };

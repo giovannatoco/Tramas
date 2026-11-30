@@ -76,6 +76,7 @@ function TrackingBody({ id }: { id: string }) {
         {['Confirmado', 'Em produção', 'Pronto', 'Enviado', 'Recebido'].map((label, i) => <li key={label}><span className={`mx-auto mb-1 block size-3 rounded-full border ${i <= progress ? 'border-terracota bg-terracota' : 'border-areia-escura bg-creme'}`} />{label}</li>)}
       </ol>
       <p className="text-center text-xs font-bold">{order ? ORDER_STATUS_LABELS[order.status] : commission && COMMISSION_STATUS_LABELS[commission.status]}</p>
+      {order?.trackingCode && <p className="warm-card p-3 text-sm"><strong>Código de rastreamento:</strong> {order.trackingCode}</p>}
       <Notice><span>Pagamento protegido até o recebimento <small className="text-[10px]">· simulação</small></span></Notice>
       <section className="warm-card space-y-3 p-3" aria-labelledby="conversa-encomenda">
         <h2 id="conversa-encomenda" className="font-display text-lg font-bold">Chat com pagamento protegido</h2>

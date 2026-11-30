@@ -171,7 +171,7 @@ function Thread({ conversationId, asSeller }: { conversationId: string; asSeller
                   m.from === 'sistema'
                     ? 'bg-laranja/15 text-center text-xs text-marrom/70'
                     : mine
-                      ? 'rounded-br-md bg-[#f6d7ad] text-marrom'
+                      ? 'rounded-br-md bg-(--chat-sent-background) text-marrom'
                       : 'rounded-bl-md bg-creme text-marrom'
                 }`}
               >

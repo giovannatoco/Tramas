@@ -8,6 +8,8 @@ import { StitchDivider } from '../components/Ornament';
 import { ProductCard } from '../components/cards';
 import { useFavorites } from '../components/FavoritesContext';
 import { NotFoundLink } from './NotFound';
+import { ProductImage } from '../components/ProductImage';
+import { MediaPreview } from '../components/MediaPreview';
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
@@ -36,11 +38,13 @@ export default function ProductDetail() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         <div className="overflow-hidden rounded-3xl border border-areia/70 bg-white shadow-sm">
-          <img
-            src={product.image}
+          <ProductImage
+            product={product}
             alt={product.name}
             className="aspect-[4/3] w-full object-cover"
           />
+          <p className="media-description px-3 py-2 text-sm">{product.media?.find(item => item.kind === 'image')?.label ?? product.name}</p>
+          {product.media?.filter(item => item !== product.media?.find(media => media.kind === 'image')).map(item => <MediaPreview key={item.src} item={item} className="aspect-[4/3] w-full object-contain" />)}
         </div>
 
         <div className="space-y-5">
@@ -75,6 +79,8 @@ export default function ProductDetail() {
               </dd>
             </div>
           </dl>
+          {product.leadTime && <p className="text-sm"><strong>Prazo de produção:</strong> {product.leadTime}</p>}
+          {product.stock !== undefined && <p className="text-sm">{product.stock > 0 ? `Estoque: ${product.stock}` : 'Sem estoque no momento'}</p>}
 
           {product.story && (
             <section className="rounded-2xl border border-areia/60 bg-bege/60 p-4" aria-labelledby="historia-peca">
@@ -121,7 +127,7 @@ export default function ProductDetail() {
               <MessageCircle size={17} aria-hidden="true" />
               Conversar
             </button>
-            {product.badge === 'Encomenda' ? (
+            {(product.customOrder ?? product.badge === 'Encomenda') ? (
               <Link
                 to={`/encomenda/nova?produto=${product.id}&artesana=${product.artisanId}`}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-terracota px-6 py-3.5 text-base font-bold text-creme shadow-md transition hover:bg-terracota-escuro"
@@ -139,11 +145,12 @@ export default function ProductDetail() {
             ) : (
               <button
                 type="button"
+                disabled={product.stock === 0}
                 onClick={() => addToCart(product.id)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-terracota px-6 py-3.5 text-base font-bold text-creme shadow-md transition hover:bg-terracota-escuro"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-terracota px-6 py-3.5 text-base font-bold text-creme shadow-md transition hover:bg-terracota-escuro disabled:opacity-50"
               >
                 <ShoppingBag size={18} aria-hidden="true" />
-                Adicionar à sacola
+                {product.stock === 0 ? 'Peça sem estoque' : 'Adicionar à sacola'}
               </button>
             )}
             <FavoriteButton

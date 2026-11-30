@@ -5,7 +5,7 @@ import { COMMISSION_STATUS_LABELS, SELLER_ID, useApp, ORDER_STATUS_LABELS } from
 import { SectionHeader } from '../components/SectionHeader';
 import { StitchDivider } from '../components/Ornament';
 import { Link } from 'react-router-dom';
-import { ScreenHeading } from '../components/MobileBits';
+import { Notice, ScreenHeading } from '../components/MobileBits';
 
 const brl = formatPrice;
 const COST_RATIO = 0.55; // estimativa de custo de produção — demonstrativo
@@ -15,6 +15,7 @@ type Period = '30' | '90' | 'tudo';
 export default function Wallet() {
   const { orders, products, commissions } = useApp();
   const [period, setPeriod] = useState<Period>('tudo');
+  const [withdrawal, setWithdrawal] = useState(false);
 
   const sellerOrders = useMemo(() => orders.filter((o) => o.artisanId === SELLER_ID && o.status !== 'recusado'), [orders]);
 
@@ -104,6 +105,12 @@ export default function Wallet() {
         </div>
       </div>
       <p className="text-center text-[11px] text-marrom/75">Valores estimados; sem movimentação bancária.</p>
+      <section className="warm-card space-y-2 p-3" aria-label="Recebimentos e saque">
+        <p className="flex justify-between gap-2 text-sm font-bold">Valores recebidos <span>{brl(stats.settled)}</span></p>
+        <button type="button" className="cta-tramas" onClick={() => setWithdrawal(true)}>Sacar</button>
+        {withdrawal && <p role="status" className="text-sm text-oliva">Saque indisponível: pagamentos ainda não integrados. Nenhum valor foi movimentado.</p>}
+      </section>
+      <Notice>Pagamento protegido: o valor só é liberado após o recebimento da peça. Nesta demonstração, não há retenção ou transferência real.</Notice>
       <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Filtrar por período">
           {([['30', '30 dias'], ['90', '90 dias'], ['tudo', 'Tudo']] as const).map(([k, lbl]) => (
             <button

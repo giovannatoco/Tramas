@@ -7,6 +7,7 @@ import { useLocalSetting } from '../store/useLocalSetting';
 import type { Region } from '../types';
 import { ScreenHeading, SprigFooter, mobileField, outlinePill } from '../components/MobileBits';
 import { imageAsset } from '../data/assets';
+import { ProductImage } from '../components/ProductImage';
 
 export function ProducerTerms() {
   const [accepted, setAccepted] = useLocalSetting('tramas-producer-terms', false);
@@ -68,14 +69,15 @@ export function PromoteProduct() {
       <ScreenHeading title="Impulsionar peça" back="/vender" />
       {catalog.length === 0 ? <div className="warm-card p-4"><p className="mb-2">Publique uma peça antes de impulsionar.</p><Link to="/vender/produtos/novo" className="cta-tramas">Cadastrar peça</Link></div> : (
         <form className="space-y-3" onSubmit={e => { e.preventDefault(); if (product) setSaved({ product: product.id, daily, days }); }}>
-          {product && <div className="warm-card overflow-hidden"><img src={product.image} alt="" className="h-43 w-full object-cover" /><p className="p-3 text-sm font-bold">{product.name} · {formatPrice(product.price)}</p></div>}
+          {product && <article aria-label="Prévia no feed" className="warm-card overflow-hidden"><header className="flex justify-between gap-2 p-3 text-xs"><strong>{getArtisan(SELLER_ID)?.brand}</strong><span>Prévia · Patrocinado</span></header><ProductImage product={product} alt={product.name} className="h-43 w-full object-cover" /><div className="space-y-2 p-3"><p className="text-sm font-bold">{product.name} · {formatPrice(product.price)}</p>{product.story && <p className="text-xs">{product.story}</p>}<Link to={`/produtos/${product.id}`} className={outlinePill}>Ver peça</Link></div></article>}
           <label className="block text-sm font-bold">Peça<select className={mobileField} value={productId} required onChange={e => setProductId(e.target.value)}>{!product && <option value={productId}>Selecione uma peça</option>}{catalog.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
           <label className="warm-card block p-3 text-sm font-bold">Orçamento diário · {formatPrice(daily)}<input type="range" min={5} max={50} value={daily} onChange={e => setDaily(Number(e.target.value))} className="mt-2 block w-full accent-terracota" /></label>
           <fieldset><legend className="mb-1 text-sm font-bold">Duração</legend><div className="grid grid-cols-3 gap-2">{[3, 7, 15].map(n => <button type="button" key={n} aria-pressed={days === n} onClick={() => setDays(n)} className={`rounded-full py-2 text-sm font-bold ${days === n ? 'bg-terracota text-creme' : 'bg-bege'}`}>{n} dias</button>)}</div></fieldset>
+          <p className="flex justify-between text-sm font-bold">Alcance estimado <span>{(daily * days * 8).toLocaleString('pt-BR')}–{(daily * days * 14).toLocaleString('pt-BR')} pessoas</span></p>
           <p className="flex justify-between text-sm font-extrabold">Total estimado <span>{formatPrice(daily * days)}</span></p>
-          <button type="submit" className="cta-tramas"><Rocket size={17} /> Simular impulsionamento</button>
+          <button type="submit" disabled={!product} className="cta-tramas disabled:opacity-50"><Rocket size={17} /> Impulsionar</button>
           <p className="text-center text-[11px] text-marrom/75">Sem cobrança nem garantia de alcance.</p>
-          {saved?.product === productId && <p role="status" className="text-center text-sm text-oliva">Simulação salva: {saved.days} dias a {formatPrice(saved.daily)} por dia.</p>}
+          {saved?.product === productId && <p role="status" className="warm-card p-3 text-sm text-oliva">Pedido registrado neste navegador — pagamento ainda não integrado. Nenhuma cobrança ou anúncio realizado. Solicitação: {saved.days} dias a {formatPrice(saved.daily)} por dia.</p>}
         </form>
       )}
     </div>

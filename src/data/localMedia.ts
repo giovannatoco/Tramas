@@ -2,6 +2,7 @@ export interface MediaItem {
   src: string;
   kind: 'image' | 'video';
   label: string;
+  captions?: string;
 }
 
 function mediaDatabase() {

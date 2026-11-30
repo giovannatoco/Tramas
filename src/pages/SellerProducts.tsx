@@ -3,6 +3,7 @@ import { Pencil, Plus, Power, Trash2 } from 'lucide-react';
 import { useApp, SELLER_ID } from '../store/AppContext';
 import { ARTISANS, CATEGORIES, formatPrice } from '../data/mock';
 import { StitchDivider } from '../components/Ornament';
+import { ProductImage } from '../components/ProductImage';
 
 export default function SellerProducts() {
   const { products, deleteProduct, updateProduct } = useApp();
@@ -55,7 +56,7 @@ export default function SellerProducts() {
                 className={`overflow-hidden rounded-2xl border border-areia/70 bg-white shadow-sm ${inactive ? 'opacity-60' : ''}`}
               >
                 <div className="relative aspect-[4/3] bg-bege">
-                  <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+                  <ProductImage product={p} alt={p.name} className="h-full w-full object-cover" />
                   {inactive && (
                     <span className="absolute left-2.5 top-2.5 rounded-full bg-marrom/80 px-2.5 py-1 text-[11px] font-bold text-creme">
                       Inativo
@@ -68,6 +69,7 @@ export default function SellerProducts() {
                     {category?.name} · {p.technique}
                   </p>
                   <p className="mt-1.5 font-bold text-terracota">{formatPrice(p.price)}</p>
+                  {p.stock !== undefined && <p className="text-xs">Estoque: {p.stock}</p>}
                   <div className="mt-3 flex gap-2">
                     <Link
                       to={`/vender/produtos/${p.id}`}

@@ -4,6 +4,8 @@ import type { Artisan } from '../types';
 import { formatPrice } from '../data/mock';
 import { useFavorites } from './FavoritesContext';
 import { FavoriteButton } from './FavoriteButton';
+import { ProductImage } from './ProductImage';
+import type { MediaItem } from '../data/localMedia';
 
 interface ProductCardProps {
   product: {
@@ -15,6 +17,7 @@ interface ProductCardProps {
     category: string;
     location?: string;
     badge?: string;
+    media?: MediaItem[];
   };
   artisan?: Artisan;
 }
@@ -31,10 +34,9 @@ export function ProductCard({ product, artisan }: ProductCardProps) {
       aria-label={`${product.name} — ${formatPrice(product.price)}`}
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-bege sm:aspect-[4/3]">
-        <img
-          src={product.image}
+        <ProductImage
+          product={product}
           alt={product.name}
-          loading="lazy"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
         />
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-marrom/40 to-transparent" aria-hidden="true" />

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Store } from 'lucide-react';
 import { ARTISANS, REGIONS } from '../data/mock';
 import { useApp } from '../store/AppContext';
 import { FairCard } from '../components/FairCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StitchDivider } from '../components/Ornament';
+import { outlinePill } from '../components/MobileBits';
 
 export default function Fairs() {
-  const { fairs: availableFairs, reservedFairIds, reserveFair } = useApp();
+  const { fairs: availableFairs, reservedFairIds, reserveFair, currentUser } = useApp();
   const [region, setRegion] = useState<string>('Todas');
   const [view, setView] = useState<'comprador' | 'produtora'>('comprador');
 
@@ -43,6 +45,10 @@ export default function Fairs() {
           ))}
         </div>
       </header>
+      <nav aria-label="Opções de feiras" className="flex flex-wrap gap-2">
+        <Link className={outlinePill} to="/mapa">Mapa de feiras</Link>
+        {currentUser?.role === 'produtora' && <Link className={outlinePill} to="/vender/feiras/nova">Divulgar feira · Organizadores</Link>}
+      </nav>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por região">
         {['Todas', ...REGIONS].map((r) => (

@@ -42,6 +42,8 @@ export type OrderStatus = 'aguardando' | 'confirmado' | 'em_producao' | 'enviado
 export interface Order {
   id: string;
   buyerName: string;
+  buyerId?: string;
+  trackingCode?: string;
   items: OrderItem[];
   total: number;
   address: string;
@@ -83,6 +85,7 @@ interface AppState {
   cartTotal: number;
   checkout: (data: { buyerName: string; address: string; payment: string }) => Order;
   advanceOrderStatus: (orderId: string) => void;
+  saveTrackingCode: (orderId: string, code: string) => void;
   declineOrder: (orderId: string) => void;
   addProduct: (product: Omit<Product, 'id'>) => string;
   updateProduct: (id: string, patch: Partial<Product>) => void;
@@ -113,6 +116,7 @@ interface AppState {
   // chat
   conversations: Conversation[];
   ensureConversation: (artisanId: string, opts?: { productId?: string; productName?: string }) => string;
+  ensureOrderConversation: (order: Order) => string;
   sendChatMessage: (conversationId: string, from: 'comprador' | 'produtora', text: string, attachment?: ChatAttachment) => void;
   markConversationRead: (conversationId: string, asSeller: boolean) => void;
   unreadChatCount: number;
@@ -444,6 +448,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const order: Order = {
         id: `TRM-${orderSeq}`,
         buyerName: data.buyerName,
+        buyerId: currentUser?.id,
         items,
         total: items.reduce((s, i) => s + i.price * i.qty, 0),
         address: data.address,
@@ -457,7 +462,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCart([]);
       return order;
     },
-    [cart, products, orderSeq],
+    [cart, products, orderSeq, currentUser],
   );
 
   const advanceOrderStatus = useCallback((orderId: string) => {
@@ -472,6 +477,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const declineOrder = useCallback((orderId: string) => {
     setOrders(prev => prev.map(o => o.id === orderId && o.status === 'aguardando' ? { ...o, status: 'recusado' } : o));
+  }, []);
+
+  const saveTrackingCode = useCallback((orderId: string, code: string) => {
+    setOrders(previous => previous.map(order => order.id === orderId ? { ...order, trackingCode: code.trim().toUpperCase() || undefined } : order));
   }, []);
 
   const addProduct = useCallback((product: Omit<Product, 'id'>) => {
@@ -624,6 +633,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [conversations, currentUser],
   );
 
+  const ensureOrderConversation = useCallback((order: Order) => {
+    const item = order.items[0];
+    const existing = conversations.find(c => c.artisanId === order.artisanId && c.productId === item?.productId
+      && (order.buyerId && c.buyerId ? order.buyerId === c.buyerId : order.buyerName === c.buyerName));
+    if (existing) return existing.id;
+    const id = `conv-${crypto.randomUUID()}`;
+    setConversations(previous => [{ id, artisanId: order.artisanId, buyerName: order.buyerName, buyerId: order.buyerId,
+      productId: item?.productId, productName: item?.name, messages: [], unread: 0, updatedAt: now() }, ...previous]);
+    return id;
+  }, [conversations]);
+
   const sendChatMessage = useCallback(
     (conversationId: string, from: 'comprador' | 'produtora', text: string, attachment?: ChatAttachment) => {
       if (!text.trim() && !attachment) return;
@@ -716,6 +736,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cartTotal,
       checkout,
       advanceOrderStatus,
+      saveTrackingCode,
       declineOrder,
       addProduct,
       updateProduct,
@@ -741,6 +762,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cancelCommission,
       conversations,
       ensureConversation,
+      ensureOrderConversation,
       sendChatMessage,
       markConversationRead,
       unreadChatCount,
@@ -757,11 +779,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       products, orders, cart, addToCart, removeFromCart, setCartQty, clearCart, cartCount, cartTotal,
-      checkout, advanceOrderStatus, declineOrder, addProduct, updateProduct, deleteProduct,
+      checkout, advanceOrderStatus, saveTrackingCode, declineOrder, addProduct, updateProduct, deleteProduct,
       posts, savedPostIds, likedPostIds, postComments, addPost, togglePostLike, togglePostSave, addPostComment,
       followedIds, toggleFollow, getBrandTheme, saveBrandTheme, resetBrandTheme,
       commissions, addCommission, advanceCommission, sendCommissionProposal, approveCommission, cancelCommission,
-      conversations, ensureConversation, sendChatMessage, markConversationRead, unreadChatCount,
+      conversations, ensureConversation, ensureOrderConversation, sendChatMessage, markConversationRead, unreadChatCount,
       reservedFairIds, reserveFair, fairs, addFair, users, currentUser, login, enterDemo, register, logout,
     ],
   );

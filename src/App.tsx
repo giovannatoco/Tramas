@@ -13,6 +13,7 @@ import SellerDashboard from './pages/SellerDashboard';
 import SellerProducts from './pages/SellerProducts';
 import ProductForm from './pages/ProductForm';
 import SellerOrders from './pages/SellerOrders';
+import SellerReviews from './pages/SellerReviews';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
@@ -81,6 +82,7 @@ export default function App() {
                 <Route path="/vender/produtos/novo" element={<ProductForm />} />
                 <Route path="/vender/produtos/:id" element={<ProductForm />} />
                 <Route path="/vender/pedidos" element={<SellerOrders />} />
+                <Route path="/vender/avaliacoes" element={<SellerReviews />} />
                 <Route path="/vender/encomendas" element={<CommissionsList sellerView />} />
                 <Route path="/vender/chat" element={<Chat sellerView />} />
                 <Route path="/vender/chat/:id" element={<Chat sellerView />} />

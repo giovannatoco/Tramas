@@ -1,19 +1,25 @@
 import { CalendarDays, MapPin, Navigation } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { ARTISANS, formatPrice } from '../data/mock';
-import { useApp } from '../store/AppContext';
+import { SELLER_ID, useApp } from '../store/AppContext';
+import { useLocalSetting } from '../store/useLocalSetting';
 import { useFavorites } from '../components/FavoritesContext';
 import { FavoriteButton } from '../components/FavoriteButton';
-import { ScreenHeading, SprigFooter } from '../components/MobileBits';
+import { ProductImage } from '../components/ProductImage';
+import { ScreenHeading, SprigFooter, outlinePill } from '../components/MobileBits';
 import { NotFoundLink } from './NotFound';
 
 export default function FairDetail() {
   const { id } = useParams();
-  const { fairs, products, reservedFairIds, reserveFair } = useApp();
+  const { fairs, products, reservedFairIds, reserveFair, currentUser } = useApp();
+  const [participating, setParticipating] = useLocalSetting<string[]>('tramas-fair-participation', []);
   const fair = fairs.find(f => f.id === id);
   const { toggle, favorites } = useFavorites();
   if (!fair) return <NotFoundLink />;
-  const makers = ARTISANS.filter(a => a.region === fair.region).slice(0, 3);
+  const confirmed = participating.includes(fair.id);
+  const seller = ARTISANS.find(a => a.id === SELLER_ID);
+  const makers = ARTISANS.filter(a => a.region === fair.region && a.id !== SELLER_ID).slice(0, 3);
+  if (confirmed && seller) makers.unshift(seller);
   const pieces = products.filter(p => p.active !== false && makers.some(m => m.id === p.artisanId)).slice(0, 3);
   const reserved = reservedFairIds.includes(fair.id);
   return (
@@ -31,12 +37,16 @@ export default function FairDetail() {
       </article>
       <section>
         <h2 className="font-display text-lg font-bold">Artesãs confirmadas</h2>
+        {currentUser?.role === 'produtora' && <div className="my-2 space-y-1">
+          <button type="button" className={`${outlinePill} disabled:opacity-60`} disabled={confirmed} onClick={() => setParticipating(previous => previous.includes(fair.id) ? previous : [...previous, fair.id])}>{confirmed ? 'Participação confirmada neste navegador' : 'Confirmar participação'}</button>
+          <p className="text-xs" role="status">{confirmed ? 'Casa da Nega foi adicionada à lista demonstrativa.' : 'Registro local; não confirma vaga com a organização.'}</p>
+        </div>}
         <p className="mb-2 text-xs">Participantes ilustrativos da feira demonstrativa.</p>
         {makers.length === 0 ? <p className="text-sm">Nenhuma artesã cadastrada para esta feira.</p> : <ul className="grid grid-cols-3 gap-2">{makers.map(m => <li key={m.id}><Link to={`/artesana/${m.id}`} className="warm-card block h-full overflow-hidden"><img src={m.cover} alt="" className="h-16 w-full object-cover" /><p className="p-2 text-xs font-bold leading-tight">{m.brand}</p></Link></li>)}</ul>}
       </section>
       <section>
         <h2 className="mb-2 font-display text-lg font-bold">Peças que estarão na feira</h2>
-        {pieces.length === 0 ? <p className="text-sm">Sem peças nesta demonstração.</p> : <ul className="grid grid-cols-3 gap-2">{pieces.map(piece => <li key={piece.id}><Link to={`/produtos/${piece.id}`} aria-label={piece.name} className="warm-card block overflow-hidden"><img src={piece.image} alt="" className="h-16 w-full object-cover" /><p className="p-2 text-xs font-bold">{formatPrice(piece.price)}</p></Link></li>)}</ul>}
+        {pieces.length === 0 ? <p className="text-sm">Sem peças nesta demonstração.</p> : <ul className="grid grid-cols-3 gap-2">{pieces.map(piece => <li key={piece.id}><Link to={`/produtos/${piece.id}`} aria-label={piece.name} className="warm-card block overflow-hidden"><ProductImage product={piece} className="h-16 w-full object-cover" /><p className="p-2 text-xs font-bold">{formatPrice(piece.price)}</p></Link></li>)}</ul>}
       </section>
       <button type="button" disabled={reserved} onClick={() => reserveFair(fair.id)} className="cta-tramas disabled:bg-oliva">{reserved ? 'Reserva simulada confirmada' : 'Reservar para retirar'}</button>
       <p className="text-center text-xs">A reserva é simulada e não vincula uma peça específica.</p>

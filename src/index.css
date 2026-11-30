@@ -30,6 +30,7 @@
 
 html {
   scroll-behavior: smooth;
+  --chat-sent-background: #f6d7ad;
 }
 
 body {
@@ -51,6 +52,88 @@ body {
   --color-creme: #fffaf0;
   --color-bege: #f3e0c6;
   --color-areia: #b0916e;
+}
+
+.tramas-dark {
+  color-scheme: dark;
+  --color-creme: #241b18;
+  --color-bege: #362822;
+  --color-marrom: #faeadc;
+  --color-areia: #775747;
+  --color-areia-escura: #9e755e;
+  --color-terracota: #f3a282;
+  --color-terracota-escuro: #ffbb9e;
+  --color-oliva: #b7cb8f;
+  --color-oliva-claro: #b3c293;
+  --color-verde-tramas: #b6d6a3;
+  --color-laranja: #f4a750;
+  --color-laranja-claro: #f6bf78;
+  --dark-surface: #2e2420;
+  --chat-sent-background: #513729;
+}
+
+.tramas-dark.tramas-contrast {
+  --color-marrom: #fff8f0;
+  --color-areia: #ba947e;
+  --color-terracota: #ffb99b;
+  --color-oliva: #d4ebad;
+  --dark-surface: #201714;
+}
+
+.tramas-dark :is(.phone-stage, .welcome-screen) {
+  background: radial-gradient(ellipse at 50% 18%, var(--dark-surface), var(--color-creme));
+}
+
+.tramas-dark .warm-card {
+  background: var(--dark-surface);
+}
+
+.tramas-dark :is(.bg-white, [class*="bg-white/"]) {
+  background-color: var(--dark-surface);
+}
+
+.tramas-dark :is(.bg-laranja, .bg-terracota, .bg-oliva).text-white {
+  color: var(--color-creme);
+}
+
+.tramas-dark .bg-marrom {
+  background-color: #110c0a;
+}
+
+.tramas-dark .bg-marrom.text-creme {
+  color: var(--color-marrom);
+}
+
+.tramas-dark .text-creme-on-media {
+  color: #fff4e5;
+}
+
+.tramas-dark :is(.text-marrom\/40, .text-marrom\/50, .text-marrom\/55, .text-marrom\/60) {
+  color: #d2b9aa;
+}
+
+html.tramas-simplified {
+  font-size: 112.5%;
+}
+
+html.tramas-simplified.tramas-large-text {
+  font-size: 125%;
+}
+
+.tramas-simplified :is(button:not([role=switch]), input:not([type=checkbox], [type=radio], [type=range]), select, a.rounded-full, a.cta-tramas) {
+  min-height: 44px;
+}
+
+.tramas-simplified :is(.tramas-decoration, .trama-ponto) {
+  display: none;
+}
+
+.simplified-guide, .media-description {
+  display: none;
+}
+
+.tramas-simplified .simplified-guide, .tramas-descriptions .media-description {
+  display: block;
 }
 
 .tramas-reduced-motion *,

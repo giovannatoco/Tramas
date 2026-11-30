@@ -1,4 +1,4 @@
-import { Check, Crown, Gem, Leaf, Type, Eye, Accessibility as AccessibilityIcon, Zap } from 'lucide-react';
+import { Captions, Check, Crown, Gem, Leaf, ListChecks, Moon, Type, Eye, Accessibility as AccessibilityIcon, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScreenHeading, SprigFooter, outlinePill } from '../components/MobileBits';
 import { useLocalSetting } from '../store/useLocalSetting';
@@ -6,7 +6,8 @@ import { ACC_DEFAULTS, ACC_KEY, applyAccessibility } from '../store/accessibilit
 import { imageAsset } from '../data/assets';
 
 export function AccessibilitySettings() {
-  const [settings, setSettings] = useLocalSetting(ACC_KEY, ACC_DEFAULTS);
+  const [stored, setSettings] = useLocalSetting(ACC_KEY, ACC_DEFAULTS);
+  const settings = { ...ACC_DEFAULTS, ...stored };
   const update = (next: typeof settings) => { setSettings(next); applyAccessibility(next); };
   return (
     <div className="space-y-3">
@@ -17,9 +18,14 @@ export function AccessibilitySettings() {
           ['contrast', 'Modo de alto contraste', Eye],
           ['largeText', 'Texto maior', Type],
           ['reducedMotion', 'Reduzir animações', AccessibilityIcon],
+          ['dark', 'Modo escuro', Moon],
+          ['simplified', 'Modo simplificado', ListChecks],
+          ['descriptions', 'Mostrar descrições de imagens', AccessibilityIcon],
+          ['captions', 'Ativar legendas disponíveis nos vídeos', Captions],
         ] as const).map(([key, label, Icon]) => <label key={key} className="flex cursor-pointer items-center gap-2 border-b border-areia/60 pb-3 last:border-none last:pb-0"><Icon size={18} /><span className="flex-1 text-sm font-bold">{label}</span><input type="checkbox" role="switch" className="peer sr-only" checked={settings[key]} onChange={e => update({ ...settings, [key]: e.target.checked })} /><span aria-hidden="true" className="h-5 w-9 shrink-0 rounded-full bg-areia-escura p-0.5 after:block after:size-4 after:rounded-full after:bg-white peer-checked:bg-oliva peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-terracota" /></label>)}
       </section>
-      <section className="warm-card overflow-hidden"><img src={imageAsset('bordado-brasil-1.jpg')} alt="Flores bordadas em tecido cru" className="h-40 w-full object-cover" /><div className="p-3"><h2 className="font-display text-xl font-bold">Prévia do texto</h2><p className="text-sm">Bordado à mão, peça única. Feito no Brasil, com cuidado em cada ponto.</p></div></section>
+      <p className="text-xs">O Tramas usa os recursos do leitor de tela do seu aparelho. As legendas são exibidas quando o vídeo tem uma faixa disponível.</p>
+      <figure className="warm-card overflow-hidden"><img src={imageAsset('bordado-brasil-1.jpg')} alt="Flores bordadas em tecido cru" className="h-40 w-full object-cover" /><figcaption className="media-description px-3 pt-2 text-sm">Flores bordadas em tecido cru</figcaption><div className="p-3"><h2 className="font-display text-xl font-bold">Prévia do texto</h2><p className="text-sm">Bordado à mão, peça única. Feito no Brasil, com cuidado em cada ponto.</p></div></figure>
       <button type="button" onClick={() => update(ACC_DEFAULTS)} className={outlinePill}>Restaurar preferências</button>
       <SprigFooter />
     </div>
