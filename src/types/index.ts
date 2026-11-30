@@ -1,3 +1,5 @@
+import type { MediaItem } from '../data/localMedia';
+
 export type Region = 'Norte' | 'Nordeste' | 'Centro-Oeste' | 'Sudeste' | 'Sul';
 
 export interface Category {
@@ -120,11 +122,17 @@ export interface Commission {
   updatedAt: string;
 }
 
+export type ChatAttachment =
+  | { kind: 'media'; item: MediaItem }
+  | { kind: 'product'; id: string; name: string }
+  | { kind: 'order'; id: string; name: string; status: string; custom?: boolean };
+
 export interface ChatMessage {
   id: string;
   from: 'comprador' | 'produtora' | 'sistema';
   text: string;
   createdAt: string;
+  attachment?: ChatAttachment;
 }
 
 export interface Conversation {
@@ -133,8 +141,11 @@ export interface Conversation {
   productId?: string;
   productName?: string;
   buyerName: string;
+  buyerId?: string;
+  buyerAvatar?: string;
   messages: ChatMessage[];
   unread: number;
+  buyerUnread?: number;
   updatedAt: string;
 }
 

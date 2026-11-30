@@ -65,6 +65,7 @@ export default function App() {
                 <Route path="/chat" element={<Chat />} />
                 <Route path="/chat/:id" element={<Chat />} />
                 <Route path="/assistente" element={<Assistant />} />
+                <Route path="/assistente/precificacao" element={<Assistant />} />
                 <Route path="/assistente/identidade" element={<Assistant />} />
                 <Route path="/perfil-marca" element={<BrandEditor />} />
                 <Route path="/carteira" element={<Wallet />} />

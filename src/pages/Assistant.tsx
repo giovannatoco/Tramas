@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
-  Check, CircleAlert, Copy, Flower2, Palette, Percent, Sparkles, Sun, Tag, Wand2, Wheat,
+  Check, CircleAlert, Copy, Flower2, History, MessageCircle, Palette, Percent, Send, Sparkles, Sun, Tag, Wand2, Wheat,
 } from 'lucide-react';
 import { CATEGORIES, formatPrice } from '../data/mock';
 import { SELLER_ID, useApp } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
 import { BotanicalSprig, StitchDivider } from '../components/Ornament';
-import { ScreenHeading, outlinePill } from '../components/MobileBits';
+import { ScreenHeading, mobileField, outlinePill } from '../components/MobileBits';
 import { useLocalSetting } from '../store/useLocalSetting';
 
 const brl = (v: number) => formatPrice(v);
@@ -455,37 +455,117 @@ function IdentityTool({ credits, spend }: { credits: number; spend: () => void }
 
 /* ---------------- Página ---------------- */
 
+const ASSISTANT_TOPICS = [
+  { question: 'Qual é o preço ideal da minha peça?', match: /preço ideal|precifica/i, answer: 'Comece pelo custo total: materiais, horas de trabalho, embalagem e taxas. Depois escolha uma margem e use a ferramenta Precificação justa para calcular e comparar.' },
+  { question: 'Como calcular materiais e produção?', match: /materia|cust|produção.*calcul/i, answer: 'Calcule apenas a quantidade usada de cada material, inclua perdas e some o tempo de produção multiplicado pelo valor da sua hora. Embalagem e acabamento também entram.' },
+  { question: 'Como estimar minha margem de lucro?', match: /margem|lucro/i, answer: 'A margem é a proporção do preço que sobra depois dos custos: (preço − custo) ÷ preço. Se o custo for R$ 60 e o preço R$ 100, a margem é 40%.' },
+  { question: 'Que preço de venda posso testar?', match: /preço|valor de venda/i, answer: 'Teste dois preços acima do custo: um para a peça padrão e outro que inclua personalização. Compare vendas e tempo de produção antes de manter a diferença.' },
+  { question: 'Crie uma legenda para meu post', match: /legenda/i, answer: 'Ideia de legenda: “Feita ponto a ponto, esta peça leva um pedaço da história do meu ateliê. Qual cor você gostaria de ver na próxima?” Troque “ponto a ponto” pelo nome da sua técnica.' },
+  { question: 'Sugira hashtags para artesanato', match: /hashtag|#artesanato/i, answer: 'Experimente #feitoamao #artesanatobrasileiro #bastidoresdoatelie. Acrescente a técnica e a região, como #rendadebilro e #artesanatoemolinda, quando fizerem sentido.' },
+  { question: 'Como criar minha identidade visual?', match: /identidade|paleta|logo|marca/i, answer: 'Escolha três palavras para a sensação que a marca deve transmitir. Use-as para montar uma paleta curta, uma tipografia e um símbolo ligados ao seu ofício. Veja ideias em Identidade da marca.' },
+  { question: 'Como divulgar minhas peças?', match: /divulg|alcance|promo/i, answer: 'Alterne uma foto da peça pronta, um vídeo dos bastidores e um relato de cliente. Em cada publicação, diga como saber mais ou encomendar.' },
+  { question: 'Como organizar vendas e empreender?', match: /venda|empreend|negócio/i, answer: 'Registre pedidos, custos e recebimentos separadamente. Comece com poucas peças, acompanhe quais vendem melhor e revise preço e prazo no fim de cada mês.' },
+  { question: 'Como organizar minha produção?', match: /produ|organiz|estoque|prazo/i, answer: 'Separe encomendas por prazo e agrupe tarefas parecidas. Reserve um tempo para acabamento e imprevistos e confira o estoque antes de prometer a entrega.' },
+] as const;
+
+interface AssistantTurn { question: string; answer: string }
+interface AssistantThread { id: string; turns: AssistantTurn[] }
+
+function AssistantChat() {
+  const { currentUser } = useApp();
+  return <AssistantHistory key={currentUser?.id ?? 'visitante'} account={currentUser?.id ?? 'visitante'} />;
+}
+
+function AssistantHistory({ account }: { account: string }) {
+  const [threads, setThreads] = useLocalSetting<AssistantThread[]>(`tramas-assistant-chat-${account}`, []);
+  const [threadId, setThreadId] = useState<string>();
+  const [text, setText] = useState('');
+  const [showHistory, setShowHistory] = useState(false);
+  const active = threads.find(thread => thread.id === threadId);
+
+  function ask(value: string, answer?: string) {
+    const question = value.trim();
+    if (!question) return;
+    const response = answer ?? ASSISTANT_TOPICS.find(topic => topic.match.test(question))?.answer
+      ?? 'Não tenho uma resposta demonstrativa para essa pergunta. Escolha um dos tópicos abaixo, como preços, divulgação ou organização da produção.';
+    const id = threadId ?? crypto.randomUUID();
+    setThreadId(id);
+    setThreads(previous => {
+      const seen = previous.find(thread => thread.id === id);
+      return [{ id, turns: [...(seen?.turns ?? []), { question, answer: response }] }, ...previous.filter(thread => thread.id !== id)];
+    });
+    setText('');
+  }
+
+  return <div className="space-y-4">
+    <section className="warm-card space-y-3 p-3">
+      <div className="flex items-center gap-3">
+        <NeedleMascot className="w-20 shrink-0" />
+        <div><h2 className="font-display text-lg leading-tight">Como posso ajudar?</h2><p className="mt-1 text-xs text-marrom/75">Dicas para seu ateliê · respostas de demonstração, sem IA externa.</p></div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={outlinePill} onClick={() => setShowHistory(!showHistory)} aria-expanded={showHistory}><History size={15} /> Histórico</button>
+        <button type="button" className={outlinePill} onClick={() => { setThreadId(undefined); setText(''); setShowHistory(false); }}>Nova conversa</button>
+      </div>
+      {showHistory && <section aria-label="Histórico de conversas" className="space-y-1.5 border-t border-areia pt-2">
+        <h3 className="font-display">Conversas anteriores</h3>
+        {threads.length === 0 ? <p className="text-xs text-marrom/75">Nenhuma conversa anterior.</p> : <ul className="max-h-44 space-y-1.5 overflow-y-auto">
+          {threads.map(thread => <li key={thread.id}><button type="button" aria-current={thread.id === threadId ? 'true' : undefined} className="block w-full truncate rounded-xl bg-bege px-3 py-2 text-left text-xs font-bold" onClick={() => { setThreadId(thread.id); setShowHistory(false); }}>{thread.turns[0].question}</button></li>)}
+        </ul>}
+      </section>}
+      {active && <div role="log" aria-label="Conversa com o assistente" className="max-h-80 space-y-2 overflow-y-auto">
+        {active.turns.map(({ question, answer }, i) => <div key={i} className="space-y-2 text-sm">
+          <p className="ml-auto w-fit max-w-[90%] rounded-2xl bg-terracota px-3 py-2 text-creme [overflow-wrap:anywhere]">{question}</p>
+          <p className="mr-auto w-fit max-w-[95%] rounded-2xl bg-bege px-3 py-2">{answer}</p>
+        </div>)}
+      </div>}
+      <form className="flex gap-2" onSubmit={e => { e.preventDefault(); ask(text); }}>
+        <input className={mobileField} aria-label="Pergunte ao assistente" placeholder="Escreva sua pergunta…" value={text} onChange={e => setText(e.target.value)} maxLength={300} />
+        <button type="submit" aria-label="Enviar pergunta" disabled={!text.trim()} className="grid size-10 shrink-0 place-items-center rounded-full bg-terracota text-creme disabled:opacity-50"><Send size={17} /></button>
+      </form>
+    </section>
+    <section aria-label="Perguntas sugeridas" className="space-y-2">
+      <h2 className="font-display text-lg">Experimente perguntar</h2>
+      <div className="flex flex-wrap gap-1.5">
+        {ASSISTANT_TOPICS.map(topic => <button key={topic.question} type="button" className="rounded-full border border-areia bg-creme px-2.5 py-1.5 text-xs font-bold text-terracota" onClick={() => ask(topic.question, topic.answer)}>{topic.question}</button>)}
+      </div>
+    </section>
+  </div>;
+}
+
 export default function Assistant() {
   const { pathname } = useLocation();
   const identity = pathname.endsWith('/identidade');
+  const pricing = pathname.endsWith('/precificacao');
+  const { currentUser } = useApp();
+  const showChat = currentUser?.role === 'produtora' && !identity && !pricing;
   const [credits, setCredits] = useLocalSetting('tramas-assistant-credits', 12);
 
   return (
     <div className="space-y-5">
-      <ScreenHeading title={identity ? 'Identidade da marca' : 'Assistente de IA'} back="/vender" />
+      <ScreenHeading title={identity ? 'Identidade da marca' : pricing ? 'Precificação justa' : 'Assistente de IA'} back={identity || pricing ? '/assistente' : '/vender'} />
       <div className="flex justify-end"><Link to="/planos" className="rounded-full bg-laranja/20 px-2 py-1 text-xs font-bold text-terracota">✦ {credits} créditos</Link></div>
-      <nav className="grid grid-cols-2 gap-2" aria-label="Ferramentas do assistente">
-        {([
-          ['preco', 'Precificação justa', Percent],
-          ['identidade', 'Identidade da marca', Palette],
-        ] as const).map(([key, label, Icon]) => (
-          <Link
-            key={key}
-            to={key === 'identidade' ? '/assistente/identidade' : '/assistente'}
-            aria-current={identity === (key === 'identidade') ? 'page' : undefined}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-extrabold transition ${
-              identity === (key === 'identidade') ? 'bg-terracota text-creme' : 'bg-white/80 text-marrom/70 hover:bg-bege'
-            }`}
+      <nav className="flex flex-wrap justify-center gap-2" aria-label="Ferramentas do assistente">
+        {[
+          ...(currentUser?.role === 'produtora' ? [{ to: '/assistente', label: 'Chat', Icon: MessageCircle }] : []),
+          { to: currentUser?.role === 'produtora' || pricing ? '/assistente/precificacao' : '/assistente', label: 'Precificação justa', Icon: Percent },
+          { to: '/assistente/identidade', label: 'Identidade da marca', Icon: Palette },
+        ].map(({ to, label, Icon }) => (
+          <NavLink
+            key={label}
+            to={to}
+            end
+            className={({ isActive }) => `inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-extrabold transition ${isActive ? 'bg-terracota text-creme' : 'bg-white/80 text-marrom/70 hover:bg-bege'}`}
           >
             <Icon size={16} aria-hidden="true" />
             {label}
-          </Link>
+          </NavLink>
         ))}
       </nav>
 
-      {identity ? <IdentityTool credits={credits} spend={() => setCredits(n => Math.max(0, n - 3))} /> : <PricingTool />}
+      {identity ? <IdentityTool credits={credits} spend={() => setCredits(n => Math.max(0, n - 3))} /> : showChat ? <AssistantChat /> : <PricingTool />}
 
-      <p className="text-center text-[11px] text-marrom/75">Sugestões locais, sem IA externa.</p>
+      {!showChat && <p className="text-center text-[11px] text-marrom/75">Sugestões locais, sem IA externa.</p>}
       <StitchDivider />
       <SectionHeader title="Dica da semana" subtitle="Como a Dona Nega precifica" />
       <p className="mx-auto max-w-2xl text-center text-sm leading-relaxed text-marrom/70">

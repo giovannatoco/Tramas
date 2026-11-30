@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo';
 import { BotanicalSprig, FloralCorner } from '../components/Ornament';
+import { useApp } from '../store/AppContext';
 
 export default function Welcome() {
+  const { currentUser, enterDemo } = useApp();
   const [showGoogleNote, setShowGoogleNote] = useState(false);
 
   return (
@@ -25,6 +27,7 @@ export default function Welcome() {
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Link
               to="/inicio"
+              onClick={() => { if (currentUser?.role === 'produtora') enterDemo('comprador'); }}
               className="warm-card flex flex-col items-center justify-center gap-2 p-3 transition hover:border-terracota"
             >
               <ChoiceIllustration />
@@ -33,6 +36,7 @@ export default function Welcome() {
 
             <Link
               to="/vender"
+              onClick={() => { if (currentUser?.role !== 'produtora') enterDemo('produtora'); }}
               className="warm-card flex flex-col items-center justify-center gap-2 p-3 transition hover:border-oliva"
             >
               <ChoiceIllustration seller />

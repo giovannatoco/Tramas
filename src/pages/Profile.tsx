@@ -35,11 +35,12 @@ function CompactLink({ to, label, desc, icon: Icon, badge }: {
 }
 
 export default function Profile() {
-  const { orders, cartCount, currentUser, logout, commissions, conversations } = useApp();
+  const { orders, cartCount, currentUser, logout, enterDemo, commissions, unreadChatCount } = useApp();
   const navigate = useNavigate();
   const activeOrders = orders.filter((o) => o.status !== 'entregue' && o.status !== 'recusado').length;
   const activeCommissions = commissions.filter((c) => !['concluida', 'cancelada'].includes(c.status)).length;
-  const unreadChats = conversations.reduce((s, c) => s + c.unread, 0);
+  const unreadChats = unreadChatCount;
+  const artisan = currentUser?.role === 'produtora';
   const initials = currentUser
     ? currentUser.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
     : 'VC';
@@ -47,7 +48,7 @@ export default function Profile() {
   const links = [
     { to: '/pedidos', label: 'Meus pedidos', desc: `${activeOrders} em andamento`, icon: Package },
     { to: '/encomendas', label: 'Minhas encomendas', desc: `${activeCommissions} ativas`, icon: PackagePlus },
-    { to: '/chat', label: 'Mensagens', desc: unreadChats > 0 ? `${unreadChats} não lidas` : 'Conversas com artesãs', icon: MessageCircle, badge: unreadChats > 0 ? String(unreadChats) : undefined },
+    { to: artisan ? '/vender/chat' : '/chat', label: 'Mensagens', desc: unreadChats > 0 ? `${unreadChats} não lidas` : artisan ? 'Conversas com clientes' : 'Conversas com artesãs', icon: MessageCircle, badge: unreadChats > 0 ? String(unreadChats) : undefined },
     { to: '/sacola', label: 'Sacola', desc: `${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`, icon: ShoppingBag },
     { to: '/feed', label: 'Feed', desc: 'Bastidores das artesãs', icon: Sparkles },
   ];
@@ -105,6 +106,12 @@ export default function Profile() {
         )}
       </div>
 
+      <section aria-label="Alternar experiência de demonstração" className="warm-card flex items-center justify-between gap-3 p-3">
+        <span className="text-sm font-bold">Modo de demonstração</span>
+        <button type="button" className="rounded-full border border-terracota px-3 py-2 text-xs font-bold text-terracota" onClick={() => enterDemo(currentUser?.role === 'produtora' ? 'comprador' : 'produtora')}>
+          {currentUser?.role === 'produtora' ? 'Trocar para compradora' : 'Trocar para artesã'}
+        </button>
+      </section>
       <StitchDivider />
 
       <div className="grid items-start gap-6 lg:grid-cols-2">

@@ -22,7 +22,7 @@ export default function ArtisanProfile() {
   } = useApp();
   const artisan = ARTISANS.find((a) => a.id === id);
   const theme = artisan ? getBrandTheme(artisan.id) : null;
-  const artisanPosts = posts.filter((p) => p.authorId === artisan?.id);
+  const artisanPosts = posts.filter((p) => p.authorId === artisan?.id && p.showcase !== false);
   const following = artisan ? followedIds.includes(artisan.id) : false;
 
   if (!artisan || !theme) return <NotFoundLink />;

@@ -10,6 +10,7 @@ import {
 import { ARTISANS, FAIRS, PRODUCTS } from '../data/mock';
 import type {
   BrandTheme,
+  ChatAttachment,
   Commission,
   CommissionStatus,
   Conversation,
@@ -18,7 +19,9 @@ import type {
   Product,
   User,
 } from '../types';
-import { imageAsset } from '../data/assets';
+import { imageAsset, publicAsset } from '../data/assets';
+import type { MediaItem } from '../data/localMedia';
+import { maskContact } from '../data/chatPrivacy';
 
 export interface CartItem {
   productId: string;
@@ -59,7 +62,13 @@ export interface Post {
   createdAt: string;
   productId?: string;
   mediaType?: 'foto' | 'video';
+  media?: MediaItem[];
+  kind?: 'conteudo' | 'produto' | 'processo';
+  location?: string;
+  showcase?: boolean;
 }
+
+type NewPost = Omit<Post, 'id' | 'likes' | 'comments' | 'createdAt'>;
 
 interface AppState {
   // catálogo
@@ -82,7 +91,8 @@ interface AppState {
   posts: Post[];
   savedPostIds: string[];
   postComments: Record<string, PostComment[]>;
-  addPost: (post: { authorId: string; image: string; caption: string; tags: string[]; productId?: string }) => void;
+  addPost: (post: NewPost) => void;
+  likedPostIds: string[];
   togglePostLike: (postId: string) => void;
   togglePostSave: (postId: string) => void;
   addPostComment: (postId: string, text: string) => void;
@@ -103,8 +113,8 @@ interface AppState {
   // chat
   conversations: Conversation[];
   ensureConversation: (artisanId: string, opts?: { productId?: string; productName?: string }) => string;
-  sendChatMessage: (conversationId: string, from: 'comprador' | 'produtora', text: string) => void;
-  markConversationRead: (conversationId: string) => void;
+  sendChatMessage: (conversationId: string, from: 'comprador' | 'produtora', text: string, attachment?: ChatAttachment) => void;
+  markConversationRead: (conversationId: string, asSeller: boolean) => void;
   unreadChatCount: number;
   // feiras
   reservedFairIds: string[];
@@ -115,6 +125,7 @@ interface AppState {
   users: User[];
   currentUser: User | null;
   login: (email: string, password: string) => { ok: boolean; error?: string };
+  enterDemo: (role: 'comprador' | 'produtora') => void;
   register: (data: { name: string; email: string; password: string; role: User['role']; brandName?: string; location?: string }) => { ok: boolean; error?: string };
   logout: () => void;
 }
@@ -334,6 +345,12 @@ const DEFAULT_THEME: Omit<BrandTheme, 'template'> = {
   font: 'serifada',
 };
 
+const DEMO_CHAT: Conversation = {
+  id: 'conversa-ana-souza', artisanId: 'a2', buyerName: 'Ana Souza', buyerAvatar: publicAsset('cliente-demo.svg'),
+  productId: 'p3', productName: 'Napperon de crochê em algodão', updatedAt: '2026-11-25T14:30:00', unread: 1,
+  messages: [{ id: 'msg-ana-1', from: 'comprador', text: 'Olá, Dona Nega! Posso acompanhar o prazo da minha peça por aqui?', createdAt: '2026-11-25T14:30:00' }],
+};
+
 export function defaultBrandTheme(artisanId: string): BrandTheme {
   const artisan = ARTISANS.find((a) => a.id === artisanId);
   return {
@@ -355,9 +372,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [orderSeq, setOrderSeq] = useState(1043);
   const [commissions, setCommissions] = useState<Commission[]>(() => loadJSON('tramas-commissions', SEED_COMMISSIONS));
   const [commissionSeq, setCommissionSeq] = useState(202);
-  const [conversations, setConversations] = useState<Conversation[]>(() => loadJSON('tramas-chats', []));
+  const [conversations, setConversations] = useState<Conversation[]>(() => {
+    const stored = loadJSON<Conversation[]>('tramas-chats', []);
+    return stored.some(conversation => conversation.id === DEMO_CHAT.id) ? stored : [...stored, DEMO_CHAT];
+  });
   const [brandThemes, setBrandThemes] = useState<Record<string, BrandTheme>>(() => loadJSON('tramas-brands', {}));
   const [savedPostIds, setSavedPostIds] = useState<string[]>(() => loadJSON('tramas-saved-posts', []));
+  const [likedPostIds, setLikedPostIds] = useState<string[]>(() => loadJSON('tramas-liked-posts', []));
   const [postComments, setPostComments] = useState<Record<string, PostComment[]>>(() => loadJSON('tramas-post-comments', {}));
   const [followedIds, setFollowedIds] = useState<string[]>(() => loadJSON('tramas-following', []));
   const [reservedFairIds, setReservedFairIds] = useState<string[]>(() => loadJSON('tramas-fairs', []));
@@ -375,6 +396,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem('tramas-chats', JSON.stringify(conversations)); }, [conversations]);
   useEffect(() => { localStorage.setItem('tramas-brands', JSON.stringify(brandThemes)); }, [brandThemes]);
   useEffect(() => { localStorage.setItem('tramas-saved-posts', JSON.stringify(savedPostIds)); }, [savedPostIds]);
+  useEffect(() => { localStorage.setItem('tramas-liked-posts', JSON.stringify(likedPostIds)); }, [likedPostIds]);
   useEffect(() => { localStorage.setItem('tramas-post-comments', JSON.stringify(postComments)); }, [postComments]);
   useEffect(() => { localStorage.setItem('tramas-following', JSON.stringify(followedIds)); }, [followedIds]);
   useEffect(() => { localStorage.setItem('tramas-fairs', JSON.stringify(reservedFairIds)); }, [reservedFairIds]);
@@ -468,9 +490,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // ---------- feed ----------
   const addPost = useCallback(
-    (post: { authorId: string; image: string; caption: string; tags: string[]; productId?: string }) => {
+    (post: NewPost) => {
       setPosts((prev) => [
-        { ...post, id: `post-${Date.now()}`, likes: 0, comments: 0, createdAt: new Date().toISOString().slice(0, 10) },
+        { ...post, id: `post-${crypto.randomUUID()}`, likes: 0, comments: 0, createdAt: new Date().toISOString() },
         ...prev,
       ]);
     },
@@ -478,7 +500,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const togglePostLike = useCallback((postId: string) => {
-    setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, likes: p.likes + 1 } : p)));
+    setLikedPostIds(prev => prev.includes(postId) ? prev.filter(id => id !== postId) : [...prev, postId]);
   }, []);
 
   const togglePostSave = useCallback((postId: string) => {
@@ -486,6 +508,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addPostComment = useCallback((postId: string, text: string) => {
+    if (!text.trim()) return;
     const comment: PostComment = {
       id: `c-${Date.now()}`,
       author: 'Você',
@@ -493,7 +516,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       createdAt: new Date().toISOString().slice(0, 10),
     };
     setPostComments((prev) => ({ ...prev, [postId]: [...(prev[postId] ?? []), comment] }));
-    setPosts((prev) => prev.map((p) => (p.id === postId ? { ...p, comments: p.comments + 1 } : p)));
   }, []);
 
   // ---------- seguidores ----------
@@ -580,7 +602,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // ---------- chat ----------
   const ensureConversation = useCallback(
     (artisanId: string, opts?: { productId?: string; productName?: string }) => {
-      const existing = conversations.find((c) => c.artisanId === artisanId && (c.productId ?? '') === (opts?.productId ?? ''));
+      const buyerName = currentUser?.name ?? 'Você';
+      const existing = conversations.find((c) => c.artisanId === artisanId && (c.productId ?? '') === (opts?.productId ?? '')
+        && (c.buyerId ? c.buyerId === currentUser?.id : c.buyerName === buyerName));
       if (existing) return existing.id;
       const id = `conv-${Date.now()}`;
       const conv: Conversation = {
@@ -588,7 +612,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         artisanId,
         productId: opts?.productId,
         productName: opts?.productName,
-        buyerName: currentUser?.name ?? 'Você',
+        buyerName,
+        buyerId: currentUser?.id,
         messages: [],
         unread: 0,
         updatedAt: now(),
@@ -600,12 +625,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const sendChatMessage = useCallback(
-    (conversationId: string, from: 'comprador' | 'produtora', text: string) => {
-      const msg = { id: `m-${Date.now()}`, from, text: text.trim(), createdAt: new Date().toISOString() };
+    (conversationId: string, from: 'comprador' | 'produtora', text: string, attachment?: ChatAttachment) => {
+      if (!text.trim() && !attachment) return;
+      const msg = { id: `m-${crypto.randomUUID()}`, from, text: maskContact(text.trim()), attachment, createdAt: new Date().toISOString() };
       setConversations((prev) =>
         prev.map((c) =>
           c.id === conversationId
-            ? { ...c, messages: [...c.messages, msg], updatedAt: now(), unread: from === 'produtora' ? c.unread + 1 : c.unread }
+            ? { ...c, messages: [...c.messages, msg], updatedAt: msg.createdAt,
+              unread: c.unread + (from === 'comprador' ? 1 : 0),
+              buyerUnread: (c.buyerUnread ?? 0) + (from === 'produtora' ? 1 : 0) }
             : c,
         ),
       );
@@ -613,13 +641,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const markConversationRead = useCallback((conversationId: string) => {
-    setConversations((prev) => prev.map((c) => (c.id === conversationId ? { ...c, unread: 0 } : c)));
+  const markConversationRead = useCallback((conversationId: string, asSeller: boolean) => {
+    setConversations((prev) => prev.map(c => c.id === conversationId ? asSeller ? { ...c, unread: 0 } : { ...c, buyerUnread: 0 } : c));
   }, []);
 
   const unreadChatCount = useMemo(
-    () => conversations.filter((c) => c.artisanId === SELLER_ID).reduce((s, c) => s + c.unread, 0),
-    [conversations],
+    () => conversations.reduce((sum, c) => sum + (currentUser?.role === 'produtora'
+      ? c.artisanId === SELLER_ID ? c.unread : 0
+      : (c.buyerId ? c.buyerId === currentUser?.id : c.buyerName === (currentUser?.name ?? 'Você')) ? c.buyerUnread ?? 0 : 0), 0),
+    [conversations, currentUser],
   );
 
   // ---------- feiras ----------
@@ -669,6 +699,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => setCurrentUserId(null), []);
+  const enterDemo = useCallback((role: 'comprador' | 'produtora') => {
+    setCurrentUserId(role === 'produtora' ? 'u-seller' : 'u-buyer');
+  }, []);
 
   const value = useMemo<AppState>(
     () => ({
@@ -689,6 +722,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       deleteProduct,
       posts,
       savedPostIds,
+      likedPostIds,
       postComments,
       addPost,
       togglePostLike,
@@ -717,17 +751,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       users,
       currentUser,
       login,
+      enterDemo,
       register,
       logout,
     }),
     [
       products, orders, cart, addToCart, removeFromCart, setCartQty, clearCart, cartCount, cartTotal,
       checkout, advanceOrderStatus, declineOrder, addProduct, updateProduct, deleteProduct,
-      posts, savedPostIds, postComments, addPost, togglePostLike, togglePostSave, addPostComment,
+      posts, savedPostIds, likedPostIds, postComments, addPost, togglePostLike, togglePostSave, addPostComment,
       followedIds, toggleFollow, getBrandTheme, saveBrandTheme, resetBrandTheme,
       commissions, addCommission, advanceCommission, sendCommissionProposal, approveCommission, cancelCommission,
       conversations, ensureConversation, sendChatMessage, markConversationRead, unreadChatCount,
-      reservedFairIds, reserveFair, fairs, addFair, users, currentUser, login, register, logout,
+      reservedFairIds, reserveFair, fairs, addFair, users, currentUser, login, enterDemo, register, logout,
     ],
   );
 

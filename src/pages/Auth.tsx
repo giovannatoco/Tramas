@@ -28,7 +28,7 @@ function GoogleButton({ onClick }: { onClick: () => void }) {
 }
 
 export function Login() {
-  const { login } = useApp();
+  const { login, enterDemo } = useApp();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -88,6 +88,9 @@ export function Login() {
       </form>
 
       <GoogleButton onClick={() => navigate('/inicio')} />
+      <button type="button" className="w-full rounded-full border border-terracota px-4 py-3 text-sm font-bold text-terracota" onClick={() => { enterDemo('produtora'); navigate('/vender'); }}>
+        Entrar como artesã <span className="text-xs">(demonstração)</span>
+      </button>
 
       <div className="rounded-2xl bg-bege/70 p-4 text-center text-xs leading-relaxed text-marrom/60">
         <p className="font-bold text-marrom">Contas de demonstração</p>
