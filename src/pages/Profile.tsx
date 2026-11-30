@@ -1,7 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Bell, ChevronRight, Heart, LogOut, MessageCircle, Package, PackagePlus,
-  Settings, ShoppingBag, Sparkles, Store, User as UserIcon, Wallet,
+  Bell, ChevronRight, CircleHelp, Heart, LogOut, MessageCircle, Package, PackagePlus, Plus,
+  Settings, ShoppingBag, Sparkles,
 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
@@ -35,32 +35,31 @@ function CompactLink({ to, label, desc, icon: Icon, badge }: {
 }
 
 export default function Profile() {
-  const { orders, cartCount, currentUser, logout, enterDemo, commissions, unreadChatCount } = useApp();
+  const { orders, cartCount, currentUser, logout, mode, canUseArtisanMode, switchMode, commissions, unreadChatCount } = useApp();
   const navigate = useNavigate();
   const activeOrders = orders.filter((o) => o.status !== 'entregue' && o.status !== 'recusado').length;
   const activeCommissions = commissions.filter((c) => !['concluida', 'cancelada'].includes(c.status)).length;
   const unreadChats = unreadChatCount;
-  const artisan = currentUser?.role === 'produtora';
+  const artisan = mode === 'produtora';
   const initials = currentUser
     ? currentUser.name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
     : 'VC';
 
   const links = [
-    { to: '/pedidos', label: 'Meus pedidos', desc: `${activeOrders} em andamento`, icon: Package },
-    { to: '/encomendas', label: 'Minhas encomendas', desc: `${activeCommissions} ativas`, icon: PackagePlus },
+    ...(!artisan ? [
+      { to: '/pedidos', label: 'Meus pedidos', desc: `${activeOrders} em andamento`, icon: Package },
+      { to: '/encomendas', label: 'Minhas encomendas', desc: `${activeCommissions} ativas`, icon: PackagePlus },
+      { to: '/criar', label: 'Criar publicação', desc: 'Compartilhe conteúdo no Feed', icon: Plus },
+    ] : []),
     { to: artisan ? '/vender/chat' : '/chat', label: 'Mensagens', desc: unreadChats > 0 ? `${unreadChats} não lidas` : artisan ? 'Conversas com clientes' : 'Conversas com artesãs', icon: MessageCircle, badge: unreadChats > 0 ? String(unreadChats) : undefined },
     { to: '/sacola', label: 'Sacola', desc: `${cartCount} ${cartCount === 1 ? 'item' : 'itens'}`, icon: ShoppingBag },
     { to: '/feed', label: 'Feed', desc: 'Bastidores das artesãs', icon: Sparkles },
   ];
 
-  const sellerLinks = [
-    { to: '/vender', label: 'Área da produtora', desc: 'Painel da sua marca', icon: Store },
-    { to: '/perfil-marca', label: 'Minha marca', desc: 'Editor da vitrine pública', icon: UserIcon },
-    { to: '/carteira', label: 'Minha carteira', desc: 'Faturamento e lucro estimado', icon: Wallet },
-    { to: '/assistente', label: 'Assistente', desc: 'Precificação e identidade', icon: Sparkles },
+  const preferenceLinks = [
     { to: '/notificacoes', label: 'Notificações', desc: 'Avisos e novidades', icon: Bell },
     { to: '/configuracoes', label: 'Acessibilidade', desc: 'Preferências de leitura e navegação', icon: Settings },
-    { to: '/planos', label: 'Planos e créditos', desc: 'Compare Gratuito e Premium', icon: Sparkles },
+    { to: '/ajuda', label: 'Central de Ajuda', desc: 'Tutoriais, dúvidas e suporte', icon: CircleHelp },
   ];
 
   return (
@@ -106,26 +105,29 @@ export default function Profile() {
         )}
       </div>
 
-      <section aria-label="Alternar experiência de demonstração" className="warm-card flex items-center justify-between gap-3 p-3">
-        <span className="text-sm font-bold">Modo de demonstração</span>
-        <button type="button" className="rounded-full border border-terracota px-3 py-2 text-xs font-bold text-terracota" onClick={() => enterDemo(currentUser?.role === 'produtora' ? 'comprador' : 'produtora')}>
-          {currentUser?.role === 'produtora' ? 'Trocar para compradora' : 'Trocar para artesã'}
-        </button>
+      <section aria-label="Modo de navegação" className="warm-card space-y-2 p-3">
+        <h2 className="font-display text-lg">Modo {artisan ? 'artesã' : 'comprador'}</h2>
+        {canUseArtisanMode ? <>
+          <p className="text-sm">Mude a navegação sem sair da sua conta.</p>
+          <button type="button" className="cta-tramas" onClick={() => switchMode(artisan ? 'comprador' : 'produtora')}>
+            {artisan ? 'Alternar para modo comprador' : 'Alternar para modo artesã'}
+          </button>
+        </> : <p className="text-sm">{currentUser ? 'Esta conta tem acesso ao modo comprador.' : 'Entre em uma conta com acesso aos dois modos para alternar.'}</p>}
       </section>
       <StitchDivider />
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section aria-labelledby="atalhos-perfil">
+        <section aria-label="Compras e conversas">
           <SectionHeader title="Compras e conversas" />
           <ul className="grid gap-3">
             {links.map((l) => <CompactLink key={l.to} {...l} />)}
           </ul>
         </section>
 
-        <section aria-labelledby="atalhos-vender">
-          <SectionHeader title="Para quem produz" subtitle="Área da produtora e ferramentas" />
+        <section aria-label="Preferências e ajuda">
+          <SectionHeader title="Preferências e ajuda" />
           <ul className="grid gap-3">
-            {sellerLinks.map((l) => <CompactLink key={l.to} {...l} />)}
+            {preferenceLinks.map((l) => <CompactLink key={l.to} {...l} />)}
           </ul>
         </section>
       </div>

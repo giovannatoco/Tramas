@@ -1,27 +1,29 @@
 import { useState } from 'react';
 import { Bell, Camera, ChevronRight, Heart, MapPin, Package, Send, Star } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
-import { FAIRS, formatPrice } from '../data/mock';
-import { COMMISSION_STATUS_LABELS, ORDER_STATUS_LABELS, getArtisan, useApp } from '../store/AppContext';
+import { formatPrice } from '../data/mock';
+import { COMMISSION_STATUS_LABELS, ORDER_STATUS_LABELS, SELLER_ID, getArtisan, useApp } from '../store/AppContext';
 import { useLocalSetting } from '../store/useLocalSetting';
 import { Notice, ScreenHeading, SprigFooter, mobileField, outlinePill } from '../components/MobileBits';
 import { NotFoundLink } from './NotFound';
+import { CLAIM_REPLIES_KEY, type ClaimDetails, type ClaimReply } from '../store/complaints';
 
 export function Notifications() {
-  const { orders } = useApp();
+  const { orders, mode, fairs } = useApp();
   const [read, setRead] = useLocalSetting<string[]>('tramas-notifications-read', []);
-  const items = [
-    ...orders.slice(0, 4).map(o => ({ id: o.id + o.status, icon: Package, title: ORDER_STATUS_LABELS[o.status], detail: o.items[0]?.name ?? o.id, to: `/pedidos/${o.id}`, date: o.createdAt })),
-    ...FAIRS.slice(0, 2).map(f => ({ id: f.id, icon: MapPin, title: f.name, detail: 'Confira a programação da feira', to: `/feiras/${f.id}`, date: f.date })),
-  ];
+  const seller = mode === 'produtora';
+  const orderItems = (seller ? orders.filter(order => order.artisanId === SELLER_ID) : orders).slice(0, 4)
+    .map(o => ({ id: o.id + o.status, icon: Package, title: ORDER_STATUS_LABELS[o.status], detail: o.items[0]?.name ?? o.id, to: seller ? `/vender/pedidos?pedido=${o.id}` : `/pedidos/${o.id}`, date: o.createdAt }));
+  const fairItems = fairs.slice(0, 2).map(f => ({ id: f.id, icon: MapPin, title: f.name, detail: 'Confira a programação da feira', to: `/feiras/${f.id}`, date: f.date }));
   return (
     <div className="space-y-3">
       <ScreenHeading title="Notificações" back="/inicio" action={<Bell size={19} />} />
-      {[['Pedidos', items.slice(0, Math.min(orders.length, 4))], ['Na agenda', items.slice(Math.min(orders.length, 4))]] .map(([title, entries]) => (
-        <section key={title as string} className="space-y-2">
-          <h2 className="font-display text-lg font-bold">{title as string}</h2>
-          {(entries as typeof items).length === 0 && <p className="text-sm">Nenhuma atualização de pedido.</p>}
-          {(entries as typeof items).map(({ id, icon: Icon, title, detail, to, date }) => (
+      <Link to={seller ? '/vender/pedidos' : '/pedidos'} className={outlinePill}>Meus pedidos</Link>
+      {([['Pedidos', orderItems], ['Na agenda', fairItems]] as const).map(([title, entries]) => (
+        <section key={title} className="space-y-2">
+          <h2 className="font-display text-lg font-bold">{title}</h2>
+          {entries.length === 0 && <p className="text-sm">Nenhuma atualização.</p>}
+          {entries.map(({ id, icon: Icon, title, detail, to, date }) => (
             <Link key={id} to={to} onClick={() => setRead(prev => prev.includes(id) ? prev : [...prev, id])} className="warm-card flex items-center gap-3 p-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-laranja/20 text-terracota"><Icon size={19} /></span>
               <span className="min-w-0 flex-1"><strong className="block text-sm">{title}</strong><span className="block text-xs">{detail}</span><small className="text-marrom/70">{date}</small></span>
@@ -110,7 +112,9 @@ function FeedbackBody({ id, review }: { id: string; review: boolean }) {
   const [details, setDetails] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [photo, setPhoto] = useState('');
-  const [saved, setSaved] = useLocalSetting<{ selection: string; details: string; tags: string[]; photo: string } | null>(`tramas-${review ? 'review' : 'claim'}-${id}`, null);
+  const [saved, setSaved] = useLocalSetting<ClaimDetails | null>(`tramas-${review ? 'review' : 'claim'}-${id}`, null);
+  const [replies] = useLocalSetting<Record<string, ClaimReply>>(CLAIM_REPLIES_KEY, {});
+  const reply = review ? undefined : replies[id];
   if (!purchase.order && !purchase.commission) return <NotFoundLink />;
   const title = review ? 'Como foi sua experiência?' : 'Abrir reclamação';
   return (
@@ -136,6 +140,7 @@ function FeedbackBody({ id, review }: { id: string; review: boolean }) {
           {!review && <p className="text-center text-[11px] text-marrom/75">Proteção de pagamento simulada durante a análise.</p>}
         </form>
       )}
+      {saved && reply && <section className="warm-card space-y-1 p-3"><h2 className="font-display text-lg">{reply.resolved ? 'Resolvida neste navegador' : 'Atualização local'}</h2>{reply.response && <p className="break-words text-sm">{reply.response}</p>}</section>}
       {review && <Heart size={16} className="mx-auto text-terracota" aria-hidden="true" />}
       <SprigFooter />
     </div>

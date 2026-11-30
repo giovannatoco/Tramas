@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 interface FavoritesContextValue {
   favorites: Set<string>;
@@ -9,7 +9,13 @@ interface FavoritesContextValue {
 const FavoritesContext = createContext<FavoritesContextValue | null>(null);
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
-  const [favorites, setFavorites] = useState<Set<string>>(() => new Set());
+  const [favorites, setFavorites] = useState<Set<string>>(() => {
+    try { return new Set(JSON.parse(localStorage.getItem('tramas-favorites') ?? '[]')); }
+    catch { return new Set(); }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('tramas-favorites', JSON.stringify([...favorites])); } catch { /* storage unavailable */ }
+  }, [favorites]);
 
   const toggle = useCallback((id: string) => {
     setFavorites((prev) => {

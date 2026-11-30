@@ -14,7 +14,7 @@ import {
   Store,
   Wallet,
 } from 'lucide-react';
-import { useApp, SELLER_ID, type Order } from '../store/AppContext';
+import { useApp, SELLER_ID } from '../store/AppContext';
 import { ARTISANS, formatPrice } from '../data/mock';
 import { OrderStatusBadge } from '../components/OrderBits';
 import { BotanicalSprig, StitchDivider } from '../components/Ornament';
@@ -22,6 +22,7 @@ import { SectionHeader } from '../components/SectionHeader';
 import { outlinePill } from '../components/MobileBits';
 import { imageAsset } from '../data/assets';
 import { ProductImage } from '../components/ProductImage';
+import { DEMO_MONTH_SALES, DEMO_PIECE_VIEWS, WEEKLY_DEMO_SALES } from '../data/sellerMetrics';
 
 interface Shortcut {
   title: string;
@@ -40,7 +41,7 @@ const SHORTCUTS: Shortcut[] = [
     to: '/perfil-marca',
   },
   {
-    title: 'Produtos',
+    title: 'Meus produtos',
     description: 'Cadastre, edite e organize suas peças disponíveis.',
     icon: ShoppingBag,
     to: '/vender/produtos',
@@ -51,9 +52,13 @@ const SHORTCUTS: Shortcut[] = [
     icon: Package,
     to: '/vender/pedidos',
   },
-  { title: 'Impulsionar', description: 'Planeje a divulgação de uma peça.', icon: Rocket, to: '/vender/impulsionar' },
+  { title: 'Minhas vendas', description: 'Consulte suas vendas confirmadas.', icon: Package, to: '/vender/vendas' },
+  { title: 'Relatórios', description: 'Acompanhe vendas e desempenho.', icon: ChartColumnIncreasing, to: '/vender/relatorios' },
+  { title: 'Agenda', description: 'Organize prazos, feiras e lembretes.', icon: CalendarDays, to: '/vender/agenda' },
+  { title: 'Impulsionar peças', description: 'Planeje a divulgação de uma peça.', icon: Rocket, to: '/vender/impulsionar' },
   { title: 'Avaliações', description: 'Consulte notas e comentários.', icon: Star, to: '/vender/avaliacoes' },
-  { title: 'Plano', description: 'Compare os planos e créditos.', icon: Sparkles, to: '/planos' },
+  { title: 'Identidade visual', description: 'Crie paleta, tipografia e slogan.', icon: Sparkles, to: '/assistente/identidade' },
+  { title: 'Plano Premium', description: 'Compare os planos e créditos.', icon: Sparkles, to: '/planos' },
   {
     title: 'Encomendas',
     description: 'Propostas de preço e produção de peças personalizadas.',
@@ -75,7 +80,7 @@ const SHORTCUTS: Shortcut[] = [
     accent: 'bg-laranja/15 text-laranja',
   },
   {
-    title: 'Carteira',
+    title: 'Minha carteira',
     description: 'Faturamento, lucro estimado e histórico financeiro.',
     icon: Wallet,
     to: '/carteira',
@@ -96,38 +101,24 @@ const SHORTCUTS: Shortcut[] = [
   },
 ];
 
-const WEEK = 7 * 24 * 60 * 60 * 1000;
-const WEEK_DATE = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
-
-function WeeklySales({ orders }: { orders: Order[] }) {
-  const sales = orders
-    .filter(order => order.status !== 'aguardando' && order.status !== 'recusado')
-    .map(order => ({ date: Date.parse(order.createdAt), total: order.total }))
-    .filter(sale => Number.isFinite(sale.date));
-  const latest = sales.reduce((date, sale) => Math.max(date, sale.date), -Infinity);
-  const weeks = sales.length === 0 ? [] : Array.from({ length: 4 }, (_, index) => {
-    const end = latest - (3 - index) * WEEK;
-    const start = end - WEEK;
-    return { end, total: sales.filter(sale => sale.date > start && sale.date <= end).reduce((total, sale) => total + sale.total, 0) };
-  });
-  const max = Math.max(1, ...weeks.map(week => week.total));
+function WeeklySales() {
+  const max = Math.max(...WEEKLY_DEMO_SALES);
 
   return (
     <section className="warm-card p-3" aria-labelledby="vendas-semana">
       <h2 id="vendas-semana" className="flex items-center gap-2 font-display text-lg"><ChartColumnIncreasing size={18} className="text-terracota" aria-hidden="true" /> Vendas por semana</h2>
-      {weeks.length === 0 ? <p className="py-4 text-center text-sm">Ainda não há vendas confirmadas.</p> : (
-        <ol className="mt-3 grid grid-cols-4 gap-2" aria-label="Totais nas quatro semanas até a última venda">
-          {weeks.map(({ end, total }) => (
-            <li key={end} className="min-w-0 text-center text-[10px] font-bold">
+      <p className="text-xs text-marrom/70">Mesmo mês demonstrativo do painel</p>
+        <ol className="mt-3 grid grid-cols-4 gap-2" aria-label="Totais nas quatro semanas do mês demonstrativo">
+          {WEEKLY_DEMO_SALES.map((total, i) => (
+            <li key={i} className="min-w-0 text-center text-[10px] font-bold">
               <div className="flex h-25 flex-col items-center justify-end gap-1 border-b border-areia">
                 {formatPrice(total)}
                 <span aria-hidden="true" className="w-7 shrink-0 rounded-t-md bg-linear-to-t from-terracota-escuro to-terracota" style={{ height: total > 0 ? `${(total / max) * 72}%` : 0 }} />
               </div>
-              <p className="pt-1">Até {WEEK_DATE.format(end)}</p>
+              <p className="pt-1">Semana {i + 1}</p>
             </li>
           ))}
         </ol>
-      )}
     </section>
   );
 }
@@ -143,12 +134,12 @@ export default function SellerDashboard() {
     .slice(0, 3);
 
   const stats = [
-    { label: 'Vendas no mês', value: 'R$ 2.340' },
+    { label: 'Vendas no mês', value: `R$ ${DEMO_MONTH_SALES.toLocaleString('pt-BR')}` },
     { label: 'Visualizações', value: '1.280' },
     { label: 'Novos seguidores', value: '46' },
     { label: 'Avaliação', value: '4,9' },
   ];
-  const views: Record<string, number> = { p2: 812, p3: 468 };
+  const views = DEMO_PIECE_VIEWS;
   const popular = myProducts.filter(product => views[product.id] && product.active !== false).sort((a, b) => views[b.id] - views[a.id]);
 
   return (
@@ -198,7 +189,7 @@ export default function SellerDashboard() {
         ))}
       </section>
 
-      <WeeklySales orders={myOrders} />
+      <WeeklySales />
       <section className="warm-card space-y-2 p-3" aria-labelledby="pecas-mais-vistas">
         <h2 id="pecas-mais-vistas" className="font-display text-lg">Peças mais vistas</h2>
         {popular.length === 0 ? <p className="text-sm">Ainda não há dados de visualização para suas peças.</p> :

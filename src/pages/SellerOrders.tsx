@@ -5,6 +5,7 @@ import { useApp, SELLER_ID, ORDER_STATUS_LABELS, type OrderStatus } from '../sto
 import { formatPrice } from '../data/mock';
 import { OrderProgress, OrderStatusBadge } from '../components/OrderBits';
 import { ScreenHeading, SprigFooter, mobileField, outlinePill } from '../components/MobileBits';
+import SellerComplaints from './SellerComplaints';
 
 const TABS: { label: string; statuses: OrderStatus[] }[] = [
   { label: 'Novos', statuses: ['aguardando'] },
@@ -16,22 +17,24 @@ const TABS: { label: string; statuses: OrderStatus[] }[] = [
 const NEXT: Partial<Record<OrderStatus, OrderStatus>> = { confirmado: 'em_producao', em_producao: 'enviado', enviado: 'entregue' };
 
 export default function SellerOrders() {
-  const { orders, advanceOrderStatus, declineOrder, ensureOrderConversation, saveTrackingCode } = useApp();
+  const { orders, advanceOrderStatus, declineOrder, ensureOrderConversation, saveTrackingCode, setOrderDueDate } = useApp();
   const navigate = useNavigate();
   const [query, setQuery] = useSearchParams();
   const focus = orders.find(order => order.artisanId === SELLER_ID && order.id === query.get('pedido'));
   const selectedTab = Number(query.get('aba') ?? 0);
+  const showClaims = query.get('aba') === 'reclamacoes';
   const tab = focus ? TABS.findIndex(item => item.statuses.includes(focus.status)) : TABS[selectedTab] ? selectedTab : 0;
   const [alert, setAlert] = useState('');
   const filtered = orders.filter(o => o.artisanId === SELLER_ID && TABS[tab].statuses.includes(o.status)).sort((a, b) => Number(b.id === focus?.id) - Number(a.id === focus?.id));
   return (
     <div className="space-y-3">
       <ScreenHeading title="Meus pedidos" back="/vender" action={<Link to="/notificacoes" aria-label="Notificações"><Bell size={18} /></Link>} />
-      <div className="grid grid-cols-4 gap-1" role="group" aria-label="Filtrar pedidos">
-        {TABS.map(({ label }, i) => <button type="button" key={label} aria-pressed={tab === i} onClick={() => { setQuery({ aba: String(i) }); setAlert(''); }} className={`rounded-full px-1 py-2 text-[11px] font-extrabold ${tab === i ? 'bg-terracota text-creme' : 'bg-bege'}`}>{label}</button>)}
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrar pedidos">
+        {TABS.map(({ label }, i) => <button type="button" key={label} aria-pressed={!showClaims && tab === i} onClick={() => { setQuery({ aba: String(i) }); setAlert(''); }} className={`flex-1 rounded-full px-2 py-2 text-[11px] font-extrabold ${!showClaims && tab === i ? 'bg-terracota text-creme' : 'bg-bege'}`}>{label}</button>)}
+        <button type="button" aria-pressed={showClaims} onClick={() => { setQuery({ aba: 'reclamacoes' }); setAlert(''); }} className={`flex-1 rounded-full px-2 py-2 text-[11px] font-extrabold ${showClaims ? 'bg-terracota text-creme' : 'bg-bege'}`}>Reclamações</button>
       </div>
       {alert && <p role="status" className="rounded-xl bg-oliva/15 p-2 text-center text-sm text-oliva">{alert}</p>}
-      {filtered.length === 0 ? <div className="warm-card p-6 text-center"><Package className="mx-auto mb-2 text-terracota" /><p className="font-bold">Nenhum pedido nesta etapa.</p></div> : (
+      {showClaims ? <SellerComplaints /> : filtered.length === 0 ? <div className="warm-card p-6 text-center"><Package className="mx-auto mb-2 text-terracota" /><p className="font-bold">Nenhum pedido nesta etapa.</p></div> : (
         <ul className="space-y-3">
           {filtered.map(order => {
             const next = NEXT[order.status];
@@ -42,6 +45,15 @@ export default function SellerOrders() {
                 <p className="flex justify-between gap-2 text-xs"><span>{order.id} · {order.createdAt}</span><strong className="text-sm text-terracota">{formatPrice(order.total)}</strong></p>
                 <OrderProgress status={order.status} />
                 <p className="text-xs">Entrega: {order.address}</p>
+                {['aguardando', 'confirmado', 'em_producao', 'enviado'].includes(order.status) && <form className="space-y-1" onSubmit={event => {
+                  event.preventDefault();
+                  const date = String(new FormData(event.currentTarget).get('dueDate') ?? '');
+                  setOrderDueDate(order.id, date);
+                  setAlert(date ? 'Prazo salvo na sua agenda.' : 'Prazo removido da agenda.');
+                }}>
+                  <label className="block text-xs font-bold" htmlFor={`due-${order.id}`}>{order.status === 'enviado' ? 'Previsão de entrega' : 'Prazo de produção'}</label>
+                  <div className="flex gap-2"><input id={`due-${order.id}`} name="dueDate" type="date" defaultValue={order.dueDate} className={mobileField} /><button className={outlinePill} type="submit" aria-label="Salvar prazo">Salvar</button></div>
+                </form>}
                 {['confirmado', 'em_producao', 'enviado'].includes(order.status) ? <form className="space-y-1" onSubmit={event => {
                   event.preventDefault();
                   const code = String(new FormData(event.currentTarget).get('tracking') ?? '').trim();

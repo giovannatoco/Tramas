@@ -5,7 +5,7 @@ import { BotanicalSprig, FloralCorner } from '../components/Ornament';
 import { useApp } from '../store/AppContext';
 
 export default function Welcome() {
-  const { currentUser, enterDemo } = useApp();
+  const { currentUser, enterDemo, canUseArtisanMode, switchMode } = useApp();
   const [showGoogleNote, setShowGoogleNote] = useState(false);
 
   return (
@@ -27,7 +27,7 @@ export default function Welcome() {
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Link
               to="/inicio"
-              onClick={() => { if (currentUser?.role === 'produtora') enterDemo('comprador'); }}
+              onClick={() => currentUser ? switchMode('comprador') : enterDemo('comprador')}
               className="warm-card flex flex-col items-center justify-center gap-2 p-3 transition hover:border-terracota"
             >
               <ChoiceIllustration />
@@ -35,8 +35,8 @@ export default function Welcome() {
             </Link>
 
             <Link
-              to="/vender"
-              onClick={() => { if (currentUser?.role !== 'produtora') enterDemo('produtora'); }}
+              to={currentUser && !canUseArtisanMode ? '/perfil' : '/vender'}
+              onClick={() => currentUser ? switchMode('produtora') : enterDemo('produtora')}
               className="warm-card flex flex-col items-center justify-center gap-2 p-3 transition hover:border-oliva"
             >
               <ChoiceIllustration seller />

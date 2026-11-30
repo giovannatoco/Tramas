@@ -97,8 +97,9 @@ export function PublishFair() {
         const name = String(data.get('name')).trim();
         const address = String(data.get('address')).trim();
         if (!name || !address) return;
-        const date = String(data.get('date')).split('-').reverse().join('/');
-        const id = addFair({ name, city: USER_LOCATION.city, state: USER_LOCATION.state, region: 'Sudeste', date: `${date} · ${data.get('time')}`, distanceKm: 0, image: imageAsset('feira-barracas-4.jpg'), description: `${data.get('kind')} · ${address}${highlight ? ' · Destaque simulado' : ''}`, demo: true });
+        const scheduledDate = String(data.get('date'));
+        const date = scheduledDate.split('-').reverse().join('/');
+        const id = addFair({ name, city: USER_LOCATION.city, state: USER_LOCATION.state, region: 'Sudeste', date: `${date} · ${data.get('time')}`, scheduledDate, distanceKm: 0, image: imageAsset('feira-barracas-4.jpg'), description: `${data.get('kind')} · ${address}${highlight ? ' · Destaque simulado' : ''}`, demo: true });
         navigate(`/feiras/${id}`);
       }}>
         <label className="block text-sm font-bold">Nome da feira<input name="name" required maxLength={90} className={mobileField} placeholder="Ex.: Feira de Artesanato da Praça" /></label>

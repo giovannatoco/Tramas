@@ -1,11 +1,12 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { FavoritesProvider } from './components/FavoritesContext';
-import { AppProvider } from './store/AppContext';
+import { AppProvider, useApp } from './store/AppContext';
 import AppLayout from './components/AppLayout';
 import PhoneFrame from './components/PhoneFrame';
 import Welcome from './pages/Welcome';
 import { Login, Register } from './pages/Auth';
 import HomeBuyer from './pages/HomeBuyer';
+import HomeArtisan from './pages/HomeArtisan';
 import Explore from './pages/Explore';
 import ArtisanProfile from './pages/ArtisanProfile';
 import ProductDetail from './pages/ProductDetail';
@@ -14,6 +15,9 @@ import SellerProducts from './pages/SellerProducts';
 import ProductForm from './pages/ProductForm';
 import SellerOrders from './pages/SellerOrders';
 import SellerReviews from './pages/SellerReviews';
+import SellerAgenda from './pages/SellerAgenda';
+import SellerReports from './pages/SellerReports';
+import SellerSales from './pages/SellerSales';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
@@ -33,7 +37,12 @@ import { Notifications, OrderFeedback, Tracking } from './pages/OrderExperience'
 import { AccessibilitySettings, Plans } from './pages/Preferences';
 import { BrandStory, ProducerTerms, PromoteProduct, PublishFair } from './pages/ProducerLaunch';
 import FairDetail from './pages/FairDetail';
+import HelpCenter from './pages/HelpCenter';
 import NotFound from './pages/NotFound';
+
+function Home() {
+  return useApp().mode === 'produtora' ? <HomeArtisan /> : <HomeBuyer />;
+}
 
 export default function App() {
   return (
@@ -46,7 +55,7 @@ export default function App() {
               <Route path="/entrar" element={<Login />} />
               <Route path="/cadastro" element={<Register />} />
               <Route element={<AppLayout />}>
-                <Route path="/inicio" element={<HomeBuyer />} />
+                <Route path="/inicio" element={<Home />} />
                 <Route path="/explorar" element={<Explore />} />
                 <Route path="/feed" element={<Feed />} />
                 <Route path="/artesana/:id" element={<ArtisanProfile />} />
@@ -83,11 +92,15 @@ export default function App() {
                 <Route path="/vender/produtos/:id" element={<ProductForm />} />
                 <Route path="/vender/pedidos" element={<SellerOrders />} />
                 <Route path="/vender/avaliacoes" element={<SellerReviews />} />
+                <Route path="/vender/vendas" element={<SellerSales />} />
+                <Route path="/vender/relatorios" element={<SellerReports />} />
+                <Route path="/vender/agenda" element={<SellerAgenda />} />
                 <Route path="/vender/encomendas" element={<CommissionsList sellerView />} />
                 <Route path="/vender/chat" element={<Chat sellerView />} />
                 <Route path="/vender/chat/:id" element={<Chat sellerView />} />
                 <Route path="/notificacoes" element={<Notifications />} />
                 <Route path="/configuracoes" element={<AccessibilitySettings />} />
+                <Route path="/ajuda" element={<HelpCenter />} />
                 <Route path="/planos" element={<Plans />} />
                 <Route path="*" element={<NotFound />} />
               </Route>

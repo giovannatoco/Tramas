@@ -54,6 +54,7 @@ export interface Fair {
   state: string;
   region: Region;
   date: string;
+  scheduledDate?: string;
   distanceKm: number;
   image: string;
   description: string;

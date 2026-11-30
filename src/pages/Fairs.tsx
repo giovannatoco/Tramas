@@ -1,26 +1,27 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Store } from 'lucide-react';
-import { ARTISANS, REGIONS } from '../data/mock';
+import { ARTISANS, REGIONS, USER_LOCATION } from '../data/mock';
+import { matchesFairLocation, NEARBY_FAIR_KM } from '../data/fairDiscovery';
 import { useApp } from '../store/AppContext';
 import { FairCard } from '../components/FairCard';
 import { SectionHeader } from '../components/SectionHeader';
 import { StitchDivider } from '../components/Ornament';
-import { outlinePill } from '../components/MobileBits';
+import { mobileField, outlinePill } from '../components/MobileBits';
+import { FairFavorite } from '../components/FairFavorite';
 
 export default function Fairs() {
-  const { fairs: availableFairs, reservedFairIds, reserveFair, currentUser } = useApp();
+  const { fairs: availableFairs, reservedFairIds, reserveFair, mode } = useApp();
   const [region, setRegion] = useState<string>('Todas');
-  const [view, setView] = useState<'comprador' | 'produtora'>('comprador');
+  const [view, setView] = useState(mode);
+  const [search, setSearch] = useState('');
+  const [nearby, setNearby] = useState(false);
 
   const fairs = useMemo(
-    () => (region === 'Todas' ? availableFairs : availableFairs.filter((f) => f.region === region)),
-    [availableFairs, region],
-  );
-
-  const sellerFairs = useMemo(
-    () => fairs.filter((f) => f.region === 'Sudeste' || f.distanceKm < 300),
-    [fairs],
+    () => availableFairs.filter(fair => (region === 'Todas' || fair.region === region)
+      && (!nearby || fair.distanceKm <= NEARBY_FAIR_KM) && matchesFairLocation(fair, search))
+      .sort((a, b) => a.distanceKm - b.distanceKm),
+    [availableFairs, nearby, region, search],
   );
 
   return (
@@ -47,8 +48,13 @@ export default function Fairs() {
       </header>
       <nav aria-label="Opções de feiras" className="flex flex-wrap gap-2">
         <Link className={outlinePill} to="/mapa">Mapa de feiras</Link>
-        {currentUser?.role === 'produtora' && <Link className={outlinePill} to="/vender/feiras/nova">Divulgar feira · Organizadores</Link>}
+        {mode === 'produtora' && <Link className={outlinePill} to="/vender/feiras/nova">Divulgar feira · Organizadores</Link>}
       </nav>
+      <div className="space-y-2">
+        <input type="search" aria-label="Buscar feiras por localização" placeholder="Cidade, estado ou feira" className={mobileField} value={search} onChange={event => setSearch(event.target.value)} />
+        <button className={outlinePill} type="button" aria-pressed={nearby} onClick={() => setNearby(!nearby)}>Eventos próximos</button>
+        {nearby && <p className="text-xs">Até {NEARBY_FAIR_KM} km de {USER_LOCATION.city} (distância demonstrativa).</p>}
+      </div>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por região">
         {['Todas', ...REGIONS].map((r) => (
@@ -65,7 +71,7 @@ export default function Fairs() {
         ))}
       </div>
 
-      {view === 'comprador' ? (
+      {fairs.length === 0 ? <p className="warm-card p-4 text-sm">Nenhuma feira encontrada para esses filtros.</p> : view === 'comprador' ? (
         <>
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {fairs.map((f) => {
@@ -102,9 +108,9 @@ export default function Fairs() {
         </>
       ) : (
         <div className="space-y-6">
-          <SectionHeader title="Feiras perto de você" subtitle="Eventos na sua região e no Nordeste" />
+          <SectionHeader title={nearby ? 'Feiras perto de você' : 'Feiras para artesãs'} subtitle="Consulte eventos e registre sua participação." />
           <ul className="grid gap-4 sm:grid-cols-2">
-            {sellerFairs.map((f) => (
+            {fairs.map((f) => (
               <li key={f.id} className="flex items-start gap-4 rounded-2xl border border-areia/70 bg-white/80 p-4 shadow-sm">
                 <img src={f.image} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0 flex-1">
@@ -115,12 +121,10 @@ export default function Fairs() {
                   <p className="mt-0.5 flex items-center gap-1 text-xs text-marrom/55">
                     <CalendarDays size={11} aria-hidden="true" /> {f.date}
                   </p>
-                  <button
-                    type="button"
-                    className="mt-2 rounded-lg bg-laranja/20 px-3 py-1.5 text-xs font-extrabold text-terracota transition hover:bg-laranja/30"
-                  >
-                    Solicitar participação (demonstração)
-                  </button>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Link className={outlinePill} to={`/feiras/${f.id}`}>{mode === 'produtora' ? 'Ver participação' : 'Ver detalhes da feira'}</Link>
+                    <FairFavorite fair={f} />
+                  </div>
                 </div>
               </li>
             ))}
@@ -143,8 +147,8 @@ export default function Fairs() {
 
 function LinkFeiras() {
   return (
-    <a href="/criar" className="mt-2 inline-block text-sm font-bold text-terracota hover:underline">
+    <Link to="/criar" className="mt-2 inline-block text-sm font-bold text-terracota hover:underline">
       Publicar no feed
-    </a>
+    </Link>
   );
 }

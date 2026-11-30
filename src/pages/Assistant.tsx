@@ -464,6 +464,7 @@ const ASSISTANT_TOPICS = [
   { question: 'Sugira hashtags para artesanato', match: /hashtag|#artesanato/i, answer: 'Experimente #feitoamao #artesanatobrasileiro #bastidoresdoatelie. Acrescente a técnica e a região, como #rendadebilro e #artesanatoemolinda, quando fizerem sentido.' },
   { question: 'Como criar minha identidade visual?', match: /identidade|paleta|logo|marca/i, answer: 'Escolha três palavras para a sensação que a marca deve transmitir. Use-as para montar uma paleta curta, uma tipografia e um símbolo ligados ao seu ofício. Veja ideias em Identidade da marca.' },
   { question: 'Como divulgar minhas peças?', match: /divulg|alcance|promo/i, answer: 'Alterne uma foto da peça pronta, um vídeo dos bastidores e um relato de cliente. Em cada publicação, diga como saber mais ou encomendar.' },
+  { question: 'Como fazer o planejamento financeiro?', match: /financeir|fluxo de caixa|orçamento/i, answer: 'Liste as entradas previstas e os custos fixos do mês. Reserve parte para materiais e imprevistos e acompanhe o saldo semanalmente. Separe o dinheiro pessoal do caixa do ateliê.' },
   { question: 'Como organizar vendas e empreender?', match: /venda|empreend|negócio/i, answer: 'Registre pedidos, custos e recebimentos separadamente. Comece com poucas peças, acompanhe quais vendem melhor e revise preço e prazo no fim de cada mês.' },
   { question: 'Como organizar minha produção?', match: /produ|organiz|estoque|prazo/i, answer: 'Separe encomendas por prazo e agrupe tarefas parecidas. Reserve um tempo para acabamento e imprevistos e confira o estoque antes de prometer a entrega.' },
 ] as const;
@@ -471,12 +472,12 @@ const ASSISTANT_TOPICS = [
 interface AssistantTurn { question: string; answer: string }
 interface AssistantThread { id: string; turns: AssistantTurn[] }
 
-function AssistantChat() {
+function AssistantChat({ credits, spend }: { credits: number; spend: () => void }) {
   const { currentUser } = useApp();
-  return <AssistantHistory key={currentUser?.id ?? 'visitante'} account={currentUser?.id ?? 'visitante'} />;
+  return <AssistantHistory key={currentUser?.id ?? 'visitante'} account={currentUser?.id ?? 'visitante'} credits={credits} spend={spend} />;
 }
 
-function AssistantHistory({ account }: { account: string }) {
+function AssistantHistory({ account, credits, spend }: { account: string; credits: number; spend: () => void }) {
   const [threads, setThreads] = useLocalSetting<AssistantThread[]>(`tramas-assistant-chat-${account}`, []);
   const [threadId, setThreadId] = useState<string>();
   const [text, setText] = useState('');
@@ -485,7 +486,8 @@ function AssistantHistory({ account }: { account: string }) {
 
   function ask(value: string, answer?: string) {
     const question = value.trim();
-    if (!question) return;
+    if (!question || credits < 1) return;
+    spend();
     const response = answer ?? ASSISTANT_TOPICS.find(topic => topic.match.test(question))?.answer
       ?? 'Não tenho uma resposta demonstrativa para essa pergunta. Escolha um dos tópicos abaixo, como preços, divulgação ou organização da produção.';
     const id = threadId ?? crypto.randomUUID();
@@ -519,15 +521,16 @@ function AssistantHistory({ account }: { account: string }) {
           <p className="mr-auto w-fit max-w-[95%] rounded-2xl bg-bege px-3 py-2">{answer}</p>
         </div>)}
       </div>}
+      <p className="text-xs">{credits < 1 ? 'Sem créditos demonstrativos para novas perguntas. Você ainda pode consultar o histórico.' : 'Cada resposta usa 1 crédito de demonstração, sem cobrança.'}</p>
       <form className="flex gap-2" onSubmit={e => { e.preventDefault(); ask(text); }}>
         <input className={mobileField} aria-label="Pergunte ao assistente" placeholder="Escreva sua pergunta…" value={text} onChange={e => setText(e.target.value)} maxLength={300} />
-        <button type="submit" aria-label="Enviar pergunta" disabled={!text.trim()} className="grid size-10 shrink-0 place-items-center rounded-full bg-terracota text-creme disabled:opacity-50"><Send size={17} /></button>
+        <button type="submit" aria-label="Enviar pergunta" disabled={!text.trim() || credits < 1} className="grid size-10 shrink-0 place-items-center rounded-full bg-terracota text-creme disabled:opacity-50"><Send size={17} /></button>
       </form>
     </section>
     <section aria-label="Perguntas sugeridas" className="space-y-2">
       <h2 className="font-display text-lg">Experimente perguntar</h2>
       <div className="flex flex-wrap gap-1.5">
-        {ASSISTANT_TOPICS.map(topic => <button key={topic.question} type="button" className="rounded-full border border-areia bg-creme px-2.5 py-1.5 text-xs font-bold text-terracota" onClick={() => ask(topic.question, topic.answer)}>{topic.question}</button>)}
+        {ASSISTANT_TOPICS.map(topic => <button key={topic.question} type="button" disabled={credits < 1} className="rounded-full border border-areia bg-creme px-2.5 py-1.5 text-xs font-bold text-terracota disabled:opacity-50" onClick={() => ask(topic.question, topic.answer)}>{topic.question}</button>)}
       </div>
     </section>
   </div>;
@@ -537,8 +540,9 @@ export default function Assistant() {
   const { pathname } = useLocation();
   const identity = pathname.endsWith('/identidade');
   const pricing = pathname.endsWith('/precificacao');
-  const { currentUser } = useApp();
-  const showChat = currentUser?.role === 'produtora' && !identity && !pricing;
+  const { mode } = useApp();
+  const artisan = mode === 'produtora';
+  const showChat = artisan && !identity && !pricing;
   const [credits, setCredits] = useLocalSetting('tramas-assistant-credits', 12);
 
   return (
@@ -547,8 +551,8 @@ export default function Assistant() {
       <div className="flex justify-end"><Link to="/planos" className="rounded-full bg-laranja/20 px-2 py-1 text-xs font-bold text-terracota">✦ {credits} créditos</Link></div>
       <nav className="flex flex-wrap justify-center gap-2" aria-label="Ferramentas do assistente">
         {[
-          ...(currentUser?.role === 'produtora' ? [{ to: '/assistente', label: 'Chat', Icon: MessageCircle }] : []),
-          { to: currentUser?.role === 'produtora' || pricing ? '/assistente/precificacao' : '/assistente', label: 'Precificação justa', Icon: Percent },
+          ...(artisan ? [{ to: '/assistente', label: 'Chat', Icon: MessageCircle }] : []),
+          { to: artisan || pricing ? '/assistente/precificacao' : '/assistente', label: 'Precificação justa', Icon: Percent },
           { to: '/assistente/identidade', label: 'Identidade da marca', Icon: Palette },
         ].map(({ to, label, Icon }) => (
           <NavLink
@@ -563,7 +567,10 @@ export default function Assistant() {
         ))}
       </nav>
 
-      {identity ? <IdentityTool credits={credits} spend={() => setCredits(n => Math.max(0, n - 3))} /> : showChat ? <AssistantChat /> : <PricingTool />}
+      {identity ? <>
+        <IdentityTool credits={credits} spend={() => setCredits(n => Math.max(0, n - 3))} />
+        <Link to="/perfil-marca" className={outlinePill}>Personalizar minha vitrine</Link>
+      </> : showChat ? <AssistantChat credits={credits} spend={() => setCredits(n => Math.max(0, n - 1))} /> : <PricingTool />}
 
       {!showChat && <p className="text-center text-[11px] text-marrom/75">Sugestões locais, sem IA externa.</p>}
       <StitchDivider />

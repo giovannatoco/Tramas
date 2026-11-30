@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Bookmark, Search, X } from 'lucide-react';
 import { useApp, type Post } from '../store/AppContext';
 import { PostCard } from '../components/PostCard';
-import Logo from '../components/Logo';
 import { ARTISANS } from '../data/mock';
 import { imageAsset, publicAsset } from '../data/assets';
 import { ScreenHeading } from '../components/MobileBits';
@@ -25,10 +24,7 @@ function BuyerFeed() {
   return (
     <div className="relative flex h-full min-h-0 flex-col overflow-hidden bg-marrom">
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-1 bg-linear-to-b from-marrom/80 to-transparent px-3 pb-5 pt-2">
-        <h1 className="sr-only">Feed de bastidores</h1>
-        <Link to="/inicio" aria-label="Tramas — página inicial" className="pointer-events-auto flex shrink-0 rounded-xl bg-creme/95 px-1.5 shadow-sm">
-          <Logo size="sm" withSlogan={false} />
-        </Link>
+        <h1 className="rounded-xl bg-creme/95 px-2.5 py-1.5 font-display text-sm">Feed</h1>
         <div className="pointer-events-auto flex gap-1" role="group" aria-label="Filtrar publicações">
         {([
           ['feed', 'Para você'],
@@ -116,6 +112,6 @@ function ArtisanFeed() {
 }
 
 export default function Feed() {
-  const { currentUser } = useApp();
-  return currentUser?.role === 'produtora' ? <ArtisanFeed /> : <BuyerFeed />;
+  const { mode } = useApp();
+  return mode === 'produtora' ? <ArtisanFeed /> : <BuyerFeed />;
 }

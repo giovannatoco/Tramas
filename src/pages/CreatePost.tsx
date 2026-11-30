@@ -20,9 +20,9 @@ const TYPES = { conteudo: 'Conteúdo', produto: 'Divulgação de produto', proce
 const MEDIA_LIMIT = 8;
 
 export default function CreatePost() {
-  const { addPost, currentUser, products } = useApp();
+  const { addPost, currentUser, products, mode } = useApp();
   const navigate = useNavigate();
-  const artisanMode = currentUser?.role === 'produtora';
+  const artisanMode = mode === 'produtora';
   const [authorId, setAuthorId] = useState(SELLER_ID);
   const [kind, setKind] = useState<NonNullable<Post['kind']>>('conteudo');
   const [media, setMedia] = useState<MediaItem[]>([]);

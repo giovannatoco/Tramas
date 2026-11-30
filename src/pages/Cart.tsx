@@ -3,11 +3,12 @@ import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { CATEGORIES, formatPrice } from '../data/mock';
 import { StitchDivider } from '../components/Ornament';
-import { ScreenHeading } from '../components/MobileBits';
+import { ScreenHeading, outlinePill } from '../components/MobileBits';
 
 export default function Cart() {
   const { cart, products, setCartQty, removeFromCart, cartTotal } = useApp();
   const navigate = useNavigate();
+  const orderLink = <Link to="/pedidos" className={outlinePill}>Acompanhar meus pedidos</Link>;
 
   const items = cart
     .map((i) => ({ ...i, product: products.find((p) => p.id === i.productId) }))
@@ -19,6 +20,7 @@ export default function Cart() {
         <span className="grid h-16 w-16 place-items-center rounded-full bg-bege text-terracota">
           <ShoppingBag size={28} aria-hidden="true" />
         </span>
+        {orderLink}
         <h1 className="font-display text-2xl font-semibold text-marrom">Sua sacola está vazia</h1>
         <p className="text-sm text-marrom/60">
           Explore peças únicas feitas à mão e encha sua sacola de tramas.
@@ -36,6 +38,7 @@ export default function Cart() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <ScreenHeading title="Minha sacola" back="/explorar" />
+      {orderLink}
 
       <ul className="space-y-3">
         {items.map(({ product, qty }) => {

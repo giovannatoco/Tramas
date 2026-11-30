@@ -27,6 +27,7 @@ export function AccessibilitySettings() {
       <p className="text-xs">O Tramas usa os recursos do leitor de tela do seu aparelho. As legendas são exibidas quando o vídeo tem uma faixa disponível.</p>
       <figure className="warm-card overflow-hidden"><img src={imageAsset('bordado-brasil-1.jpg')} alt="Flores bordadas em tecido cru" className="h-40 w-full object-cover" /><figcaption className="media-description px-3 pt-2 text-sm">Flores bordadas em tecido cru</figcaption><div className="p-3"><h2 className="font-display text-xl font-bold">Prévia do texto</h2><p className="text-sm">Bordado à mão, peça única. Feito no Brasil, com cuidado em cada ponto.</p></div></figure>
       <button type="button" onClick={() => update(ACC_DEFAULTS)} className={outlinePill}>Restaurar preferências</button>
+      <Link to="/ajuda" className={outlinePill}>Central de Ajuda</Link>
       <SprigFooter />
     </div>
   );

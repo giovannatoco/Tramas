@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronRight, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Fair } from '../types';
+import { FairFavorite } from './FairFavorite';
 
 export function FairCard({ fair }: { fair: Fair }) {
   return (
@@ -22,6 +23,7 @@ export function FairCard({ fair }: { fair: Fair }) {
             </span>
           )}
         </span>
+        <span className="absolute right-2.5 top-2.5"><FairFavorite fair={fair} /></span>
       </div>
       <div className="p-4">
         <h3 className="font-display text-lg font-semibold leading-snug text-marrom">{fair.name}</h3>

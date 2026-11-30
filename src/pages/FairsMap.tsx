@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CalendarDays, MapPin, RotateCcw, Store } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { USER_LOCATION } from '../data/mock';
+import { matchesFairLocation, NEARBY_FAIR_KM } from '../data/fairDiscovery';
 import { useApp } from '../store/AppContext';
 import { SectionHeader } from '../components/SectionHeader';
 import { ScreenHeading, mobileField, outlinePill } from '../components/MobileBits';
+import { FairFavorite } from '../components/FairFavorite';
 
 // Leaflet carregado via CDN em index.html (sem dependência npm)
 declare global {
@@ -30,6 +32,7 @@ export default function FairsMap() {
   const [params] = useSearchParams();
   const requested = params.get('feira');
   const [search, setSearch] = useState('');
+  const [nearbyOnly, setNearbyOnly] = useState(!requested);
   const [selected, setSelected] = useState<string | null>(requested ?? 'f1');
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState(false);
@@ -43,10 +46,9 @@ export default function FairsMap() {
     selectedRef.current = selected;
   }, [selected]);
 
-  // Demo focada em Campinas: apenas feiras da cidade
   const fairs = useMemo(
-    () => availableFairs.filter((f) => (f.id === requested || (f.city === USER_LOCATION.city && f.state === USER_LOCATION.state)) && `${f.name} ${f.city}`.toLocaleLowerCase('pt-BR').includes(search.trim().toLocaleLowerCase('pt-BR'))),
-    [availableFairs, requested, search],
+    () => availableFairs.filter(fair => matchesFairLocation(fair, search) && (search.trim() || !nearbyOnly || fair.distanceKm <= NEARBY_FAIR_KM || fair.id === requested)).sort((a, b) => a.distanceKm - b.distanceKm),
+    [availableFairs, nearbyOnly, requested, search],
   );
 
   const current = fairs.find((f) => f.id === selected) ?? fairs[0];
@@ -144,7 +146,13 @@ export default function FairsMap() {
   return (
     <div className="space-y-3 pb-4">
       <ScreenHeading title="Mapa de feiras" back="/inicio" />
-      <input type="search" aria-label="Buscar feiras" placeholder="Feiras perto de você" className={`${mobileField} rounded-full`} value={search} onChange={e => setSearch(e.target.value)} />
+      <input type="search" aria-label="Buscar feiras por localização" placeholder="Cidade, estado ou feira" className={`${mobileField} rounded-full`} value={search} onChange={e => setSearch(e.target.value)} />
+      <nav className="flex flex-wrap gap-2" aria-label="Opções do mapa">
+        <button type="button" aria-pressed={!search.trim() && nearbyOnly} className={outlinePill} onClick={() => { setSearch(''); setNearbyOnly(true); }}>Eventos próximos</button>
+        <button type="button" aria-pressed={!search.trim() && !nearbyOnly} className={outlinePill} onClick={() => { setSearch(''); setNearbyOnly(false); }}>Todos</button>
+        <Link to="/feiras" className={outlinePill}>Lista de feiras</Link>
+      </nav>
+      <p className="text-xs">Distâncias demonstrativas a partir de {USER_LOCATION.city}.</p>
 
       {fairs.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-areia-escura/40 bg-white/60 p-10 text-center">
@@ -229,7 +237,7 @@ export default function FairsMap() {
                 <img src={current.image} alt={`Foto da ${current.name}`} className="h-36 w-full object-cover" />
                 <div className="p-4">
                   <div className="flex items-center gap-2">
-                    <p className="font-display text-base font-semibold text-marrom">{current.name}</p>
+                    <p className="min-w-0 flex-1 font-display text-base font-semibold text-marrom">{current.name}</p>
                     {current.demo && (
                       <span className="rounded-full bg-laranja/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-terracota">
                         Evento fictício
@@ -251,7 +259,7 @@ export default function FairsMap() {
                     </p>
                   )}
                   <p className="mt-2 text-xs leading-relaxed text-marrom/65">{current.description}</p>
-                  <Link to={`/feiras/${current.id}`} className={`${outlinePill} mt-2 w-full`}>Ver detalhes da feira</Link>
+                  <div className="mt-2 flex items-center gap-2"><Link to={`/feiras/${current.id}`} className={`${outlinePill} flex-1`}>Ver detalhes da feira</Link><FairFavorite fair={current} /></div>
                   <button
                     type="button"
                     onClick={() => reserveFair(current.id)}

@@ -44,6 +44,7 @@ export interface Order {
   buyerName: string;
   buyerId?: string;
   trackingCode?: string;
+  dueDate?: string;
   items: OrderItem[];
   total: number;
   address: string;
@@ -86,6 +87,7 @@ interface AppState {
   checkout: (data: { buyerName: string; address: string; payment: string }) => Order;
   advanceOrderStatus: (orderId: string) => void;
   saveTrackingCode: (orderId: string, code: string) => void;
+  setOrderDueDate: (orderId: string, date: string) => void;
   declineOrder: (orderId: string) => void;
   addProduct: (product: Omit<Product, 'id'>) => string;
   updateProduct: (id: string, patch: Partial<Product>) => void;
@@ -128,6 +130,9 @@ interface AppState {
   // autenticação (demonstrativa)
   users: User[];
   currentUser: User | null;
+  mode: 'comprador' | 'produtora';
+  canUseArtisanMode: boolean;
+  switchMode: (mode: AppState['mode']) => void;
   login: (email: string, password: string) => { ok: boolean; error?: string };
   enterDemo: (role: 'comprador' | 'produtora') => void;
   register: (data: { name: string; email: string; password: string; role: User['role']; brandName?: string; location?: string }) => { ok: boolean; error?: string };
@@ -391,6 +396,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => loadJSON('tramas-users', SEED_USERS));
   const [currentUserId, setCurrentUserId] = useState<string | null>(() => loadJSON('tramas-user', null));
   const currentUser = useMemo(() => users.find((u) => u.id === currentUserId) ?? null, [users, currentUserId]);
+  const [modes, setModes] = useState<Record<string, AppState['mode']>>(() => loadJSON('tramas-modes', {}));
+  const canUseArtisanMode = !!currentUser && (currentUser.role !== 'comprador' || currentUser.id === 'u-buyer');
+  const mode = canUseArtisanMode && currentUser ? modes[currentUser.id] ?? (currentUser.role === 'produtora' ? 'produtora' : 'comprador') : 'comprador';
+  const switchMode = useCallback((next: AppState['mode']) => {
+    if (!currentUserId || (next === 'produtora' && !canUseArtisanMode)) return;
+    setModes(previous => ({ ...previous, [currentUserId]: next }));
+  }, [canUseArtisanMode, currentUserId]);
 
   // Persistência demonstrativa em localStorage
   useEffect(() => { localStorage.setItem('tramas-products', JSON.stringify(products)); }, [products]);
@@ -407,6 +419,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => { localStorage.setItem('tramas-local-fairs', JSON.stringify(localFairs)); }, [localFairs]);
   useEffect(() => { localStorage.setItem('tramas-users', JSON.stringify(users)); }, [users]);
   useEffect(() => { localStorage.setItem('tramas-user', JSON.stringify(currentUserId)); }, [currentUserId]);
+  useEffect(() => { localStorage.setItem('tramas-modes', JSON.stringify(modes)); }, [modes]);
 
   // ---------- sacola ----------
   const addToCart = useCallback((productId: string, qty = 1) => {
@@ -481,6 +494,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const saveTrackingCode = useCallback((orderId: string, code: string) => {
     setOrders(previous => previous.map(order => order.id === orderId ? { ...order, trackingCode: code.trim().toUpperCase() || undefined } : order));
+  }, []);
+
+  const setOrderDueDate = useCallback((orderId: string, date: string) => {
+    setOrders(previous => previous.map(order => order.id === orderId ? { ...order, dueDate: date || undefined } : order));
   }, []);
 
   const addProduct = useCallback((product: Omit<Product, 'id'>) => {
@@ -666,10 +683,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const unreadChatCount = useMemo(
-    () => conversations.reduce((sum, c) => sum + (currentUser?.role === 'produtora'
+    () => conversations.reduce((sum, c) => sum + (mode === 'produtora'
       ? c.artisanId === SELLER_ID ? c.unread : 0
       : (c.buyerId ? c.buyerId === currentUser?.id : c.buyerName === (currentUser?.name ?? 'Você')) ? c.buyerUnread ?? 0 : 0), 0),
-    [conversations, currentUser],
+    [conversations, currentUser, mode],
   );
 
   // ---------- feiras ----------
@@ -713,6 +730,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       };
       setUsers((prev) => [...prev, user]);
       setCurrentUserId(user.id);
+      if (user.role === 'ambos') setModes(previous => ({ ...previous, [user.id]: 'produtora' }));
       return { ok: true };
     },
     [users],
@@ -720,7 +738,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => setCurrentUserId(null), []);
   const enterDemo = useCallback((role: 'comprador' | 'produtora') => {
-    setCurrentUserId(role === 'produtora' ? 'u-seller' : 'u-buyer');
+    const id = role === 'produtora' ? 'u-seller' : 'u-buyer';
+    setCurrentUserId(id);
+    setModes(previous => ({ ...previous, [id]: role }));
   }, []);
 
   const value = useMemo<AppState>(
@@ -737,6 +757,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       checkout,
       advanceOrderStatus,
       saveTrackingCode,
+      setOrderDueDate,
       declineOrder,
       addProduct,
       updateProduct,
@@ -772,6 +793,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       addFair,
       users,
       currentUser,
+      mode,
+      canUseArtisanMode,
+      switchMode,
       login,
       enterDemo,
       register,
@@ -779,12 +803,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       products, orders, cart, addToCart, removeFromCart, setCartQty, clearCart, cartCount, cartTotal,
-      checkout, advanceOrderStatus, saveTrackingCode, declineOrder, addProduct, updateProduct, deleteProduct,
+      checkout, advanceOrderStatus, saveTrackingCode, setOrderDueDate, declineOrder, addProduct, updateProduct, deleteProduct,
       posts, savedPostIds, likedPostIds, postComments, addPost, togglePostLike, togglePostSave, addPostComment,
       followedIds, toggleFollow, getBrandTheme, saveBrandTheme, resetBrandTheme,
       commissions, addCommission, advanceCommission, sendCommissionProposal, approveCommission, cancelCommission,
       conversations, ensureConversation, ensureOrderConversation, sendChatMessage, markConversationRead, unreadChatCount,
-      reservedFairIds, reserveFair, fairs, addFair, users, currentUser, login, enterDemo, register, logout,
+      reservedFairIds, reserveFair, fairs, addFair, users, currentUser, mode, canUseArtisanMode, switchMode, login, enterDemo, register, logout,
     ],
   );
 
