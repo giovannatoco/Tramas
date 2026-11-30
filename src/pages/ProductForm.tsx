@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Camera, X } from 'lucide-react';
 import { useApp, SELLER_ID } from '../store/AppContext';
 import { ARTISANS, CATEGORIES, REGIONS, TECHNIQUES } from '../data/mock';
@@ -37,21 +37,25 @@ export default function ProductForm() {
   const isEdit = Boolean(id && id !== 'novo');
   const { products, addProduct, updateProduct } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
   const artisan = ARTISANS.find((a) => a.id === SELLER_ID);
+  const draft = !isEdit
+    ? (location.state as { draft?: { name?: string; price?: string; description?: string; category?: string } } | null)?.draft
+    : undefined;
 
   const existing = useMemo(
     () => (isEdit ? products.find((p) => p.id === id && p.artisanId === SELLER_ID) : undefined),
     [isEdit, id, products],
   );
 
-  const [name, setName] = useState(existing?.name ?? '');
-  const [price, setPrice] = useState(existing ? String(existing.price) : '');
-  const [category, setCategory] = useState(existing?.category ?? 'croche');
+  const [name, setName] = useState(existing?.name ?? draft?.name ?? '');
+  const [price, setPrice] = useState(existing ? String(existing.price) : (draft?.price ?? ''));
+  const [category, setCategory] = useState(existing?.category ?? draft?.category ?? 'croche');
   const [technique, setTechnique] = useState(existing?.technique ?? TECHNIQUES[1]);
   const [region, setRegion] = useState<Region>(existing?.region ?? artisan?.region ?? 'Sudeste');
   const [image, setImage] = useState(existing?.image ?? GALLERY[0]);
   const [badge, setBadge] = useState(existing?.badge ?? '');
-  const [description, setDescription] = useState(existing?.story ?? '');
+  const [description, setDescription] = useState(existing?.story ?? draft?.description ?? '');
   const [materials, setMaterials] = useState(existing?.materials ?? '');
   const [leadTime, setLeadTime] = useState(existing?.leadTime ?? '');
   const [stock, setStock] = useState(existing?.stock?.toString() ?? '');
